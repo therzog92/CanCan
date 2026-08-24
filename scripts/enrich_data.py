@@ -74,8 +74,60 @@ def fix_text(s: str) -> str:
     s = s.replace("diferent", "different")
     s = s.replace("peel the recipes", "peel the peppers")
     s = s.replace("1or ", "1- or ")
+    s = s.replace("ffirmly", "firmly")
+    s = s.replace("fflavorful", "flavorful")
+    s = s.replace("speciic", "specific")
+    s = re.sub(r"\bofer\b", "offer", s)
+    s = re.sub(r"\billing\b", "filling", s)
+    s = re.sub(r"\blour\b", "flour", s)
+    s = s.replace("lowerets", "florets")
+    s = s.replace("pepper lakes", "pepper flakes")
+    s = s.replace("well-illed", "well-filled")
+    s = re.sub(r"\billed\b", "filled", s)
+    s = re.sub(r"\binely\b", "finely", s)
+    s = re.sub(r"\bingerhot", "fingerhot", s)
+    s = re.sub(r"\blesh\b", "flesh", s)
+    s = s.replace("tips that it into", "tips that fit into")
+    s = s.replace("500milligram", "500-milligram")
+    s = s.replace("heatprocessing", "heat-processing")
+    s = s.replace("pintand ", "pint- and ")
+    s = s.replace("quality-within", "quality, within")
+    s = re.sub(r"\b6 inch-square\b", "6-inch-square", s)
+    s = re.sub(r"\b1[—–-]1 tsp\b", "1-1/2 tsp", s)
+    s = re.sub(r"\b(\d+)to\s+", r"\1 to ", s)
+    s = re.sub(r"(\d+)quart\b", r"\1-quart", s)
     s = re.sub(r"page\s+(\d)[^\d\s](\d{1,2})", r"page \1-\2", s, flags=re.I)
     return re.sub(r"\s+", " ", s).strip()
+
+
+def stitch_paragraphs(paras: list[str]) -> list[str]:
+    out: list[str] = []
+    for para in paras or []:
+        para = fix_text(para)
+        if not para:
+            continue
+        if out and (
+            re.search(r"\breaches$", out[-1], re.I)
+            or (para[:1].islower() and not re.match(r"^(hot pack|raw pack)\b", para, re.I))
+        ):
+            out[-1] = out[-1] + " " + para
+        else:
+            out.append(para)
+    return out
+
+
+def rebuild_search(it: dict) -> None:
+    parts = [it.get("title") or ""]
+    for key in ("quantity", "quality", "yield", "kicker", "blurb"):
+        if it.get(key):
+            parts.append(str(it[key]))
+    for key in ("ingredients", "intro", "cautions", "notes", "procedure"):
+        parts.extend(it.get(key) or [])
+    for b in it.get("blocks") or []:
+        parts.append(b.get("text") or "")
+    for s in it.get("steps") or []:
+        parts.append(s.get("text") or "")
+    it["search"] = re.sub(r"\s+", " ", " ".join(p for p in parts if p)).strip()
 
 
 def fix_title(title: str) -> str:
@@ -292,6 +344,8 @@ TITLE_BY_ID = {
     "tomatoes-whole-or-halved-packed-raw-without-added-liquid": "Whole or halved tomatoes (packed raw, no added liquid)",
     "refrigerated-apple-spread-made-with-gelatin": "Refrigerated apple spread (made with gelatin)",
     "refrigerator-grape-spread-made-with-gelatin": "Refrigerator grape spread (made with gelatin)",
+    "pumpkins-and-winter-squash-cubed": "Pumpkins and winter squash (cubed)",
+    "squash-winter-cubed": "Winter squash (cubed)",
     "revised-2015": "Agriculture Information Bulletin No. 539",
 }
 STUB_RELATED = {
@@ -620,6 +674,20 @@ def polish_item(it: dict) -> None:
     if it.get("listed") and NOT_RECIPE_INDEX.search(it.get("title") or ""):
         it["listed"] = False
 
+    kept_cautions = []
+    moved = False
+    for c in it.get("cautions") or []:
+        if re.search(r"\bFill hot jars\b", c, re.I) and re.search(r"\bAdjust lids\b", c, re.I):
+            proc = it.get("procedure") or []
+            proc.append(c)
+            it["procedure"] = proc
+            moved = True
+        else:
+            kept_cautions.append(c)
+    it["cautions"] = kept_cautions
+    if moved:
+        it["steps"] = []
+
     if it.get("kind") == "recipe" and not it.get("steps"):
         it["steps"] = procedure_steps(it.get("procedure") or [])
         extra = [s["text"] for s in it["steps"] if s["kind"] == "caution"]
@@ -678,10 +746,10 @@ def main() -> None:
             if it.get(key):
                 it[key] = fix_text(it[key])
         it["ingredients"] = [fix_text(x) for x in (it.get("ingredients") or [])]
-        it["intro"] = [fix_text(x) for x in (it.get("intro") or [])]
-        it["cautions"] = [fix_text(x) for x in (it.get("cautions") or [])]
         it["notes"] = [fix_text(x) for x in (it.get("notes") or [])]
-        it["procedure"] = [fix_text(x) for x in (it.get("procedure") or [])]
+        it["procedure"] = stitch_paragraphs(it.get("procedure") or [])
+        it["cautions"] = stitch_paragraphs(it.get("cautions") or [])
+        it["intro"] = stitch_paragraphs(it.get("intro") or [])
         if it.get("kind") == "recipe":
             it["steps"] = procedure_steps(it.get("procedure") or [])
             # pull leading caution steps into cautions too
@@ -698,6 +766,7 @@ def main() -> None:
             tb["title"] = fix_text(tb.get("title") or "")
             tb["columns"] = [fix_text(c).replace("—", "–") for c in (tb.get("columns") or [])]
         polish_item(it)
+        rebuild_search(it)
         cleaned_items.append(it)
 
     attach_hubs(cleaned_items)
