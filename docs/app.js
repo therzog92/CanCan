@@ -690,8 +690,188 @@ function glossaryPage() {
       .join("")}</dl>`;
 }
 
-let remain = 0;
-let tick = null;
+const TIMER_DEFAULT = 20 * 60;
+let timerLeft = TIMER_DEFAULT;
+let timerEnds = 0;
+let timerTick = null;
+let timerRunning = false;
+let timerDone = false;
+let timerPaused = false;
+const pageTitle = document.title;
+
+function fmtTime(secs) {
+  const s = Math.max(0, secs);
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}
+
+function timerSeconds() {
+  if (timerRunning && timerEnds) return Math.max(0, Math.round((timerEnds - Date.now()) / 1000));
+  return timerLeft;
+}
+
+function paintTimer() {
+  const wrap = document.getElementById("timer-float");
+  const secs = timerSeconds();
+  const clock = fmtTime(secs);
+  const live = document.getElementById("timer-chip-time");
+  const display = document.getElementById("timer-display");
+  const start = document.getElementById("timer-start");
+  const status = document.getElementById("timer-status");
+  const chip = document.getElementById("timer-chip");
+  const label = document.getElementById("timer-chip-label");
+  if (!wrap || !live) return;
+  live.textContent = clock;
+  if (display) display.textContent = clock;
+  wrap.classList.toggle("running", timerRunning);
+  wrap.classList.toggle("done", timerDone);
+  if (start) start.textContent = timerRunning ? "Pause" : "Start";
+  if (label) {
+    label.textContent = timerDone ? "Done" : timerRunning ? "Left" : timerPaused ? "Paused" : "Timer";
+  }
+  if (status) {
+    status.textContent = timerDone
+      ? "Time's up — check the canner"
+      : timerRunning
+        ? "Running"
+        : timerPaused
+          ? "Paused"
+          : "Process timer";
+  }
+  if (chip) {
+    chip.setAttribute("aria-expanded", wrap.classList.contains("open") ? "true" : "false");
+    chip.setAttribute(
+      "aria-label",
+      timerDone ? `Timer finished, ${clock}` : `Process timer ${clock}`
+    );
+  }
+  if (live) live.setAttribute("aria-live", timerDone ? "assertive" : "polite");
+}
+
+let timerAudio = null;
+
+function ensureTimerAudio() {
+  try {
+    if (!timerAudio) timerAudio = new AudioContext();
+    if (timerAudio.state === "suspended") timerAudio.resume();
+  } catch (_) {}
+  return timerAudio;
+}
+
+function beepTimer() {
+  const ctx = ensureTimerAudio();
+  if (!ctx) return;
+  try {
+    [0, 0.32, 0.64, 1.1, 1.42].forEach((delay) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "square";
+      osc.frequency.value = delay < 1 ? 880 : 1174;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      const t = ctx.currentTime + delay;
+      osc.start(t);
+      gain.gain.setValueAtTime(0.14, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+      osc.stop(t + 0.26);
+    });
+  } catch (_) {}
+}
+
+function stopTimerLoop() {
+  if (timerTick) {
+    clearInterval(timerTick);
+    timerTick = null;
+  }
+}
+
+function onTimerDone() {
+  timerRunning = false;
+  timerLeft = 0;
+  timerEnds = 0;
+  timerDone = true;
+  timerPaused = false;
+  stopTimerLoop();
+  document.getElementById("timer-float")?.classList.add("open", "done");
+  document.title = "Time's up — CanCan";
+  paintTimer();
+  beepTimer();
+  try {
+    navigator.vibrate?.([220, 120, 220, 120, 400, 160, 600]);
+  } catch (_) {}
+  if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+    try {
+      new Notification("CanCan timer", { body: "Process time is up. Check the canner.", tag: "cancan-timer" });
+    } catch (_) {}
+  }
+}
+
+function startTimerLoop() {
+  stopTimerLoop();
+  timerTick = setInterval(() => {
+    if (!timerRunning) return;
+    if (timerSeconds() <= 0) onTimerDone();
+    else paintTimer();
+  }, 200);
+}
+
+function bindTimer() {
+  const wrap = document.getElementById("timer-float");
+  const chip = document.getElementById("timer-chip");
+  const mins = document.getElementById("timer-mins");
+  const start = document.getElementById("timer-start");
+  const reset = document.getElementById("timer-reset");
+  if (!wrap || !chip || !mins || !start || !reset) return;
+  wrap.addEventListener("click", (e) => e.stopPropagation());
+  chip.addEventListener("click", () => {
+    wrap.classList.toggle("open");
+    paintTimer();
+  });
+  document.addEventListener("click", () => {
+    if (!timerDone) wrap.classList.remove("open");
+  });
+  start.addEventListener("click", () => {
+    if (timerRunning) {
+      timerLeft = timerSeconds();
+      timerRunning = false;
+      timerPaused = true;
+      timerEnds = 0;
+      stopTimerLoop();
+      paintTimer();
+      return;
+    }
+    ensureTimerAudio();
+    if (typeof Notification !== "undefined" && Notification.permission === "default") {
+      Notification.requestPermission().catch(() => {});
+    }
+    if (!timerPaused) timerLeft = Math.max(1, Number(mins.value) || 20) * 60;
+    timerEnds = Date.now() + timerLeft * 1000;
+    timerRunning = true;
+    timerDone = false;
+    timerPaused = false;
+    wrap.classList.remove("done");
+    document.title = pageTitle;
+    startTimerLoop();
+    paintTimer();
+  });
+  reset.addEventListener("click", () => {
+    timerRunning = false;
+    timerDone = false;
+    timerPaused = false;
+    timerLeft = Math.max(1, Number(mins.value) || 20) * 60;
+    timerEnds = 0;
+    stopTimerLoop();
+    wrap.classList.remove("done");
+    document.title = pageTitle;
+    paintTimer();
+  });
+  mins.addEventListener("input", () => {
+    if (!timerRunning && !timerDone && !timerPaused) {
+      timerLeft = Math.max(1, Number(mins.value) || 20) * 60;
+      paintTimer();
+    }
+  });
+  paintTimer();
+}
 
 function toolsPage() {
   highlightDock("tools");
@@ -718,13 +898,7 @@ function toolsPage() {
     </div>
     <div class="panel">
       <h2>Process timer</h2>
-      <label class="field" for="mins">Minutes</label>
-      <input id="mins" type="number" min="1" max="200" value="20" inputmode="numeric">
-      <div class="timer" id="clock">20:00</div>
-      <div class="btn-row">
-        <button class="btn" id="start" type="button">Start</button>
-        <button class="btn ghost" id="reset" type="button">Reset</button>
-      </div>
+      <p class="meta">Use the timer chip on any page. Hover or tap it to set minutes, then keep cooking while it runs.</p>
     </div>
     <div class="panel">
       <h2>Usual headspace</h2>
@@ -742,47 +916,6 @@ function toolsPage() {
     main.querySelector("#alt-status").textContent = "Looking up elevation…";
     await detectAltitude(true);
     toolsPage();
-  });
-  const clock = main.querySelector("#clock");
-  const mins = main.querySelector("#mins");
-  const start = main.querySelector("#start");
-  const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
-  start.addEventListener("click", () => {
-    if (tick) {
-      clearInterval(tick);
-      tick = null;
-      start.textContent = "Start";
-      return;
-    }
-    if (!remain) remain = Number(mins.value) * 60;
-    start.textContent = "Pause";
-    tick = setInterval(() => {
-      remain -= 1;
-      clock.textContent = fmt(Math.max(remain, 0));
-      if (remain <= 0) {
-        clearInterval(tick);
-        tick = null;
-        start.textContent = "Start";
-        try {
-          const ctx = new AudioContext();
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.frequency.value = 880;
-          osc.start();
-          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.2);
-          osc.stop(ctx.currentTime + 1.2);
-        } catch (_) {}
-      }
-    }, 1000);
-  });
-  main.querySelector("#reset").addEventListener("click", () => {
-    clearInterval(tick);
-    tick = null;
-    remain = Number(mins.value) * 60;
-    clock.textContent = fmt(remain);
-    start.textContent = "Start";
   });
 }
 
@@ -836,12 +969,16 @@ document.addEventListener("click", (e) => {
   if (glossPop && !glossPop.hidden && !glossPop.contains(e.target)) hideGloss();
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") hideGloss();
+  if (e.key !== "Escape") return;
+  hideGloss();
+  const wrap = document.getElementById("timer-float");
+  if (wrap && !timerDone) wrap.classList.remove("open");
 });
 window.addEventListener("scroll", hideGloss, { passive: true });
 window.addEventListener("resize", hideGloss);
 if (!DATA) {
   main.innerHTML = `<div class="alert">Guide data failed to load.</div>`;
 } else {
+  bindTimer();
   detectAltitude(false).finally(route);
 }
