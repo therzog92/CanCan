@@ -396,9 +396,19 @@ function tidyTableTitle(title) {
     .trim();
 }
 
+function tidyJarCell(cell) {
+  const key = tidy(cell).toLowerCase();
+  if (/^pints? or$/.test(key) || /^pints? and or$/.test(key) || /^or quarts?$/.test(key)) {
+    return "Pints or quarts";
+  }
+  if (/^half-pints? or$/.test(key)) return "Half-pints or pints";
+  return cell;
+}
+
 function renderTable(table, elev) {
   const cols = table.columns || [];
   const hit = columnHit(cols, elev);
+  const jarCol = cols.findIndex((c) => /jar size/i.test(c));
   const head = cols.map((c, i) => `<th class="${i === hit ? "hit" : ""}">${esc(c)}</th>`).join("");
   const body = (table.rows || [])
     .map((row) => {
@@ -406,7 +416,10 @@ function renderTable(table, elev) {
         return `<tr class="group"><td colspan="${Math.max(cols.length, 1)}">${esc(row.group)}</td></tr>`;
       }
       const cells = (Array.isArray(row) ? row : [])
-        .map((cell, i) => `<td class="${i === hit ? "hit" : ""}">${esc(cell)}</td>`)
+        .map((cell, i) => {
+          const text = i === jarCol ? tidyJarCell(cell) : cell;
+          return `<td class="${i === hit ? "hit" : ""}">${esc(text)}</td>`;
+        })
         .join("");
       return `<tr>${cells}</tr>`;
     })
@@ -709,6 +722,12 @@ function timerSeconds() {
   return timerLeft;
 }
 
+function minutesToSeconds(raw) {
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n <= 0) return TIMER_DEFAULT;
+  return Math.max(1, Math.round(n * 60));
+}
+
 function paintTimer() {
   const wrap = document.getElementById("timer-float");
   const secs = timerSeconds();
@@ -761,19 +780,57 @@ function beepTimer() {
   const ctx = ensureTimerAudio();
   if (!ctx) return;
   try {
-    [0, 0.32, 0.64, 1.1, 1.42].forEach((delay) => {
+    [0, 0.18, 0.36, 0.72, 0.9, 1.08, 1.44, 1.62].forEach((delay, i) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = "square";
-      osc.frequency.value = delay < 1 ? 880 : 1174;
+      osc.frequency.value = i % 2 === 0 ? 880 : 1320;
       osc.connect(gain);
       gain.connect(ctx.destination);
       const t = ctx.currentTime + delay;
       osc.start(t);
-      gain.gain.setValueAtTime(0.14, t);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
-      osc.stop(t + 0.26);
+      gain.gain.setValueAtTime(0.22, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+      osc.stop(t + 0.18);
     });
+  } catch (_) {}
+}
+
+let alarmLoop = null;
+let alarmTitleTick = null;
+
+function stopAlarmNoise() {
+  if (alarmLoop) {
+    clearInterval(alarmLoop);
+    alarmLoop = null;
+  }
+  if (alarmTitleTick) {
+    clearInterval(alarmTitleTick);
+    alarmTitleTick = null;
+  }
+}
+
+function hideTimerAlarm() {
+  stopAlarmNoise();
+  const alarm = document.getElementById("timer-alarm");
+  if (alarm) alarm.hidden = true;
+  document.title = timerDone ? "Time's up — CanCan" : pageTitle;
+}
+
+function showTimerAlarm() {
+  const alarm = document.getElementById("timer-alarm");
+  if (alarm) alarm.hidden = false;
+  document.getElementById("timer-alarm-ok")?.focus();
+  stopAlarmNoise();
+  beepTimer();
+  alarmLoop = setInterval(beepTimer, 1700);
+  let on = true;
+  alarmTitleTick = setInterval(() => {
+    document.title = on ? "Time's up — CanCan" : "Check the canner";
+    on = !on;
+  }, 700);
+  try {
+    navigator.vibrate?.([400, 100, 400, 100, 700, 160, 900]);
   } catch (_) {}
 }
 
@@ -794,10 +851,7 @@ function onTimerDone() {
   document.getElementById("timer-float")?.classList.add("open", "done");
   document.title = "Time's up — CanCan";
   paintTimer();
-  beepTimer();
-  try {
-    navigator.vibrate?.([220, 120, 220, 120, 400, 160, 600]);
-  } catch (_) {}
+  showTimerAlarm();
   if (typeof Notification !== "undefined" && Notification.permission === "granted") {
     try {
       new Notification("CanCan timer", { body: "Process time is up. Check the canner.", tag: "cancan-timer" });
@@ -820,6 +874,7 @@ function bindTimer() {
   const mins = document.getElementById("timer-mins");
   const start = document.getElementById("timer-start");
   const reset = document.getElementById("timer-reset");
+  const alarmOk = document.getElementById("timer-alarm-ok");
   if (!wrap || !chip || !mins || !start || !reset) return;
   wrap.addEventListener("click", (e) => e.stopPropagation());
   chip.addEventListener("click", () => {
@@ -843,12 +898,13 @@ function bindTimer() {
     if (typeof Notification !== "undefined" && Notification.permission === "default") {
       Notification.requestPermission().catch(() => {});
     }
-    if (!timerPaused) timerLeft = Math.max(1, Number(mins.value) || 20) * 60;
+    if (!timerPaused) timerLeft = minutesToSeconds(mins.value);
     timerEnds = Date.now() + timerLeft * 1000;
     timerRunning = true;
     timerDone = false;
     timerPaused = false;
     wrap.classList.remove("done");
+    hideTimerAlarm();
     document.title = pageTitle;
     startTimerLoop();
     paintTimer();
@@ -857,18 +913,22 @@ function bindTimer() {
     timerRunning = false;
     timerDone = false;
     timerPaused = false;
-    timerLeft = Math.max(1, Number(mins.value) || 20) * 60;
+    timerLeft = minutesToSeconds(mins.value);
     timerEnds = 0;
     stopTimerLoop();
     wrap.classList.remove("done");
+    hideTimerAlarm();
     document.title = pageTitle;
     paintTimer();
   });
   mins.addEventListener("input", () => {
     if (!timerRunning && !timerDone && !timerPaused) {
-      timerLeft = Math.max(1, Number(mins.value) || 20) * 60;
+      timerLeft = minutesToSeconds(mins.value);
       paintTimer();
     }
+  });
+  alarmOk?.addEventListener("click", () => {
+    hideTimerAlarm();
   });
   paintTimer();
 }
@@ -971,6 +1031,11 @@ document.addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   hideGloss();
+  const alarm = document.getElementById("timer-alarm");
+  if (alarm && !alarm.hidden) {
+    hideTimerAlarm();
+    return;
+  }
   const wrap = document.getElementById("timer-float");
   if (wrap && !timerDone) wrap.classList.remove("open");
 });

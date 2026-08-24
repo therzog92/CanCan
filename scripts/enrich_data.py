@@ -301,6 +301,20 @@ def tidy_table_title(title: str) -> str:
     return t.strip()
 
 
+def tidy_table_cell(cell) -> str:
+    if cell is None:
+        return ""
+    if not isinstance(cell, str):
+        return cell
+    t = fix_text(cell)
+    key = re.sub(r"\s+", " ", t).strip().lower()
+    if re.fullmatch(r"pints? or", key) or re.fullmatch(r"pints? and or", key) or re.fullmatch(r"or quarts?", key):
+        return "Pints or quarts"
+    if re.fullmatch(r"half-pints? or", key):
+        return "Half-pints or pints"
+    return t
+
+
 def short_yield(text: str) -> str:
     text = fix_text(text or "")
     if not text:
@@ -773,6 +787,10 @@ def main() -> None:
         for tb in it.get("tables") or []:
             tb["title"] = tidy_table_title(tb.get("title") or "")
             tb["columns"] = [fix_text(c).replace("—", "–") for c in (tb.get("columns") or [])]
+            tb["rows"] = [
+                [tidy_table_cell(c) for c in row] if isinstance(row, list) else row
+                for row in (tb.get("rows") or [])
+            ]
         polish_item(it)
         rebuild_search(it)
         cleaned_items.append(it)

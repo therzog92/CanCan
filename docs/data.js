@@ -872,7 +872,7 @@ window.CANNING_DATA = {
           "rows": [
             [
               "Hot",
-              "Pints and or",
+              "Pints or quarts",
               "10 min",
               "6 lb",
               "7 lb",
@@ -918,7 +918,7 @@ window.CANNING_DATA = {
           "rows": [
             [
               "Hot",
-              "Pints and or",
+              "Pints or quarts",
               "10 min",
               "5 lb",
               "10 lb"
@@ -1745,7 +1745,7 @@ window.CANNING_DATA = {
           "rows": [
             [
               "Hot",
-              "Pints or",
+              "Pints or quarts",
               "5 min",
               "10",
               "15"
@@ -1825,7 +1825,7 @@ window.CANNING_DATA = {
           "rows": [
             [
               "Hot",
-              "Pints or",
+              "Pints or quarts",
               "20 min",
               "25",
               "30",
@@ -2242,7 +2242,7 @@ window.CANNING_DATA = {
           "rows": [
             [
               "Hot",
-              "Pints or",
+              "Pints or quarts",
               "15 min",
               "20",
               "20",
@@ -2676,7 +2676,7 @@ window.CANNING_DATA = {
             ],
             [
               "Raw",
-              "Pints or",
+              "Pints or quarts",
               "25",
               "30",
               "35",
@@ -3091,7 +3091,7 @@ window.CANNING_DATA = {
           "rows": [
             [
               "Hot",
-              "Pints or",
+              "Pints or quarts",
               "5 min",
               "10",
               "15"
@@ -5290,7 +5290,7 @@ window.CANNING_DATA = {
             ],
             [
               "Raw",
-              "or Quarts",
+              "Pints or quarts",
               "8",
               "8",
               "9",
@@ -5298,7 +5298,7 @@ window.CANNING_DATA = {
             ],
             [
               "Raw",
-              "or Quarts",
+              "Pints or quarts",
               "8",
               "8",
               "9",
@@ -5306,7 +5306,7 @@ window.CANNING_DATA = {
             ],
             [
               "Hot and Raw",
-              "or Quarts",
+              "Pints or quarts",
               "Orange or Quarts",
               "",
               "",
@@ -5314,7 +5314,7 @@ window.CANNING_DATA = {
             ],
             [
               "Hot and Raw",
-              "or Quarts",
+              "Pints or quarts",
               "Sections",
               "",
               "",
@@ -5370,7 +5370,7 @@ window.CANNING_DATA = {
             ],
             [
               "Hot and Raw",
-              "or Quarts",
+              "Pints or quarts",
               "10",
               "8",
               "9",
@@ -5378,7 +5378,7 @@ window.CANNING_DATA = {
             ],
             [
               "Hot and Raw",
-              "or Quarts",
+              "Pints or quarts",
               "8",
               "8",
               "9",
@@ -5386,7 +5386,7 @@ window.CANNING_DATA = {
             ],
             [
               "Hot and Raw",
-              "or Quarts",
+              "Pints or quarts",
               "Process times for some acid foods in a weighted-gauge pressure canner",
               "",
               "",
@@ -5394,7 +5394,7 @@ window.CANNING_DATA = {
             ],
             [
               "Hot and Raw",
-              "or Quarts",
+              "Pints or quarts",
               "0",
               "",
               "",
@@ -5402,7 +5402,7 @@ window.CANNING_DATA = {
             ],
             [
               "Hot and Raw",
-              "or Quarts",
+              "Pints or quarts",
               "1,000",
               "1,000",
               "",
@@ -5410,7 +5410,7 @@ window.CANNING_DATA = {
             ],
             [
               "Hot and Raw",
-              "or Quarts",
+              "Pints or quarts",
               "8",
               "5 lb",
               "10 lb",
@@ -5506,7 +5506,7 @@ window.CANNING_DATA = {
             ],
             [
               "Raw",
-              "or Quarts",
+              "Pints or quarts",
               "8",
               "10",
               "",
@@ -5514,7 +5514,7 @@ window.CANNING_DATA = {
             ],
             [
               "Raw",
-              "or Quarts",
+              "Pints or quarts",
               "8",
               "10",
               "",
@@ -5522,7 +5522,7 @@ window.CANNING_DATA = {
             ],
             [
               "Hot and Raw",
-              "or Quarts",
+              "Pints or quarts",
               "Orange or Quarts",
               "",
               "",
@@ -5530,7 +5530,7 @@ window.CANNING_DATA = {
             ],
             [
               "Hot and Raw",
-              "or Quarts",
+              "Pints or quarts",
               "Sections",
               "",
               "",
@@ -5586,7 +5586,7 @@ window.CANNING_DATA = {
             ],
             [
               "Hot and Raw",
-              "or Quarts",
+              "Pints or quarts",
               "10",
               "10",
               "",
@@ -5594,7 +5594,7 @@ window.CANNING_DATA = {
             ],
             [
               "Hot and Raw",
-              "or Quarts",
+              "Pints or quarts",
               "8",
               "10",
               "",
@@ -5774,7 +5774,7 @@ window.CANNING_DATA = {
           "rows": [
             [
               "Hot",
-              "Pints or",
+              "Pints or quarts",
               "20 min",
               "6 lb",
               "7 lb",
@@ -5783,7 +5783,7 @@ window.CANNING_DATA = {
             ],
             [
               "Hot",
-              "Pints or",
+              "Pints or quarts",
               "15",
               "11",
               "12",
@@ -5805,21 +5805,21 @@ window.CANNING_DATA = {
           "rows": [
             [
               "Hot",
-              "Pints or",
+              "Pints or quarts",
               "20 min",
               "5 lb",
               "10 lb"
             ],
             [
               "Hot",
-              "Pints or",
+              "Pints or quarts",
               "15",
               "10",
               "15"
             ],
             [
               "Hot",
-              "or Quarts",
+              "Pints or quarts",
               "10",
               "15",
               "Not recommended"
@@ -5958,7 +5958,7 @@ window.CANNING_DATA = {
           "rows": [
             [
               "Hot",
-              "Pints or",
+              "Pints or quarts",
               "20 min",
               "6 lb",
               "7 lb",
@@ -5967,7 +5967,7 @@ window.CANNING_DATA = {
             ],
             [
               "Hot",
-              "Pints or",
+              "Pints or quarts",
               "15",
               "11",
               "12",
@@ -5989,21 +5989,21 @@ window.CANNING_DATA = {
           "rows": [
             [
               "Hot",
-              "Pints or",
+              "Pints or quarts",
               "20 min",
               "5 lb",
               "10 lb"
             ],
             [
               "Hot",
-              "Pints or",
+              "Pints or quarts",
               "15",
               "10",
               "15"
             ],
             [
               "Hot",
-              "or Quarts",
+              "Pints or quarts",
               "10",
               "15",
               "Not recommended"
@@ -6103,7 +6103,7 @@ window.CANNING_DATA = {
           "rows": [
             [
               "Hot",
-              "Pints or",
+              "Pints or quarts",
               "20 min",
               "6 lb",
               "7 lb",
@@ -6112,7 +6112,7 @@ window.CANNING_DATA = {
             ],
             [
               "Hot",
-              "Pints or",
+              "Pints or quarts",
               "15",
               "11",
               "12",
@@ -6134,21 +6134,21 @@ window.CANNING_DATA = {
           "rows": [
             [
               "Hot",
-              "Pints or",
+              "Pints or quarts",
               "20 min",
               "5 lb",
               "10 lb"
             ],
             [
               "Hot",
-              "Pints or",
+              "Pints or quarts",
               "15",
               "10",
               "15"
             ],
             [
               "Hot",
-              "or Quarts",
+              "Pints or quarts",
               "10",
               "15",
               "Not recommended"
@@ -6306,7 +6306,7 @@ window.CANNING_DATA = {
           "rows": [
             [
               "Hot",
-              "Pints or",
+              "Pints or quarts",
               "20 min",
               "6 lb",
               "7 lb",
@@ -6315,7 +6315,7 @@ window.CANNING_DATA = {
             ],
             [
               "Hot",
-              "Pints or",
+              "Pints or quarts",
               "15",
               "11",
               "12",
@@ -6337,21 +6337,21 @@ window.CANNING_DATA = {
           "rows": [
             [
               "Hot",
-              "Pints or",
+              "Pints or quarts",
               "20 min",
               "5 lb",
               "10 lb"
             ],
             [
               "Hot",
-              "Pints or",
+              "Pints or quarts",
               "15",
               "10",
               "15"
             ],
             [
               "Hot",
-              "or Quarts",
+              "Pints or quarts",
               "10",
               "15",
               "Not recommended"
@@ -6451,7 +6451,7 @@ window.CANNING_DATA = {
           "rows": [
             [
               "Hot",
-              "Pints and or",
+              "Pints or quarts",
               "15 min",
               "6 lb",
               "7 lb",
@@ -6460,7 +6460,7 @@ window.CANNING_DATA = {
             ],
             [
               "Hot and Raw",
-              "Pints and or",
+              "Pints or quarts",
               "10",
               "11",
               "12",
@@ -6482,21 +6482,21 @@ window.CANNING_DATA = {
           "rows": [
             [
               "Hot",
-              "Pints and or",
+              "Pints or quarts",
               "15 min",
               "5 lb",
               "10 lb"
             ],
             [
               "Hot and Raw",
-              "Pints and or",
+              "Pints or quarts",
               "10",
               "10",
               "15"
             ],
             [
               "Raw",
-              "or Quarts",
+              "Pints or quarts",
               "15",
               "Not recommended",
               ""
@@ -6605,7 +6605,7 @@ window.CANNING_DATA = {
           "rows": [
             [
               "Hot",
-              "Pints and or",
+              "Pints or quarts",
               "40 min",
               "6 lb",
               "7 lb",
@@ -6614,7 +6614,7 @@ window.CANNING_DATA = {
             ],
             [
               "Hot and Raw",
-              "Pints and or",
+              "Pints or quarts",
               "25",
               "11",
               "12",
@@ -6636,21 +6636,21 @@ window.CANNING_DATA = {
           "rows": [
             [
               "Hot",
-              "Pints and or",
+              "Pints or quarts",
               "40 min",
               "5 lb",
               "10 lb"
             ],
             [
               "Hot and Raw",
-              "Pints and or",
+              "Pints or quarts",
               "25",
               "10",
               "15"
             ],
             [
               "Raw",
-              "or Quarts",
+              "Pints or quarts",
               "15",
               "15",
               "Not recommended"
@@ -6775,7 +6775,7 @@ window.CANNING_DATA = {
           "rows": [
             [
               "Raw",
-              "Pints or",
+              "Pints or quarts",
               "40 min",
               "6 lb",
               "7 lb",
@@ -6784,7 +6784,7 @@ window.CANNING_DATA = {
             ],
             [
               "Raw",
-              "Pints or",
+              "Pints or quarts",
               "25",
               "11",
               "12",
@@ -6806,21 +6806,21 @@ window.CANNING_DATA = {
           "rows": [
             [
               "Raw",
-              "Pints or",
+              "Pints or quarts",
               "40 min",
               "5 lb",
               "10 lb"
             ],
             [
               "Raw",
-              "Pints or",
+              "Pints or quarts",
               "25",
               "10",
               "15"
             ],
             [
               "Raw",
-              "or Quarts",
+              "Pints or quarts",
               "15",
               "15",
               "Not recommended"
@@ -10450,7 +10450,7 @@ window.CANNING_DATA = {
           "rows": [
             [
               "Hot",
-              "Pints and or",
+              "Pints or quarts",
               "40 min",
               "11 lb",
               "12 lb",
@@ -10472,7 +10472,7 @@ window.CANNING_DATA = {
           "rows": [
             [
               "Hot",
-              "Pints and or",
+              "Pints or quarts",
               "40 min",
               "10 lb",
               "15 lb"
@@ -13583,7 +13583,7 @@ window.CANNING_DATA = {
           "rows": [
             [
               "Hot",
-              "Pints or",
+              "Pints or quarts",
               "10 min",
               "15",
               "20"
@@ -14127,7 +14127,7 @@ window.CANNING_DATA = {
           "rows": [
             [
               "Hot",
-              "Pints or",
+              "Pints or quarts",
               "5 min",
               "10",
               "15"
@@ -14585,7 +14585,7 @@ window.CANNING_DATA = {
           "rows": [
             [
               "Hot",
-              "Pints or",
+              "Pints or quarts",
               "30 min",
               "35",
               "40",
@@ -16113,7 +16113,7 @@ window.CANNING_DATA = {
           "rows": [
             [
               "Hot",
-              "Pints or",
+              "Pints or quarts",
               "10 min",
               "15",
               "20"

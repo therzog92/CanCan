@@ -383,15 +383,16 @@ input[type="number"] {
 }
 .timer-chip {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 14px;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 12px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--green-2);
   color: #fff;
-  font: 700 14px/1 -apple-system, sans-serif;
+  font: 700 13px/1 -apple-system, sans-serif;
   box-shadow: 0 8px 24px rgba(36, 28, 22, 0.18);
   cursor: pointer;
 }
@@ -442,6 +443,48 @@ input[type="number"] {
   margin: 4px 0 8px;
 }
 .timer-float.done .timer-status { color: var(--tomato); }
+.timer-alarm {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  animation: timer-flash 0.6s infinite;
+}
+.timer-alarm-card {
+  text-align: center;
+  max-width: 22rem;
+}
+.timer-alarm-kicker {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.timer-alarm h2 {
+  margin: 0 0 8px;
+  font-size: clamp(2.4rem, 10vw, 4.2rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+#timer-alarm-copy {
+  margin: 0 0 20px;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.timer-alarm-ok {
+  min-height: 52px;
+  padding: 0 28px;
+  background: #241c16;
+  color: #fffdf8;
+  font-size: 18px;
+}
+@keyframes timer-flash {
+  0%, 49.9% { background: #c23c22; color: #fffdf8; }
+  50%, 100% { background: #fff1c9; color: #c23c22; }
+}
 
 @media (min-width: 800px) {
   body { font-size: 17px; }
