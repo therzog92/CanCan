@@ -388,6 +388,14 @@ function columnHit(columns, elev) {
   return idx;
 }
 
+function tidyTableTitle(title) {
+  return tidy(title)
+    .replace(/\s*Canner Pressure\s*\(PSI\)\s*at Altitudes of\s*$/i, "")
+    .replace(/\s*Process Time(?:\s+Time)?\s*at Altitudes of\s*$/i, "")
+    .replace(/\s*at Altitudes of\s*$/i, "")
+    .trim();
+}
+
 function renderTable(table, elev) {
   const cols = table.columns || [];
   const hit = columnHit(cols, elev);
@@ -404,7 +412,7 @@ function renderTable(table, elev) {
     })
     .join("");
   return `
-    <h2 class="sec">${esc(table.title)}</h2>
+    <h2 class="sec">${esc(tidyTableTitle(table.title))}</h2>
     <div class="table-wrap">
       <table class="process"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>
     </div>`;

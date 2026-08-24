@@ -293,6 +293,14 @@ def looks_like_process_table(table: dict) -> bool:
     return "canner" in title or "process" in title
 
 
+def tidy_table_title(title: str) -> str:
+    t = fix_text(title or "")
+    t = re.sub(r"\s*Canner Pressure\s*\(PSI\)\s*at Altitudes of\s*$", "", t, flags=re.I)
+    t = re.sub(r"\s*Process Time(?:\s+Time)?\s*at Altitudes of\s*$", "", t, flags=re.I)
+    t = re.sub(r"\s*at Altitudes of\s*$", "", t, flags=re.I)
+    return t.strip()
+
+
 def short_yield(text: str) -> str:
     text = fix_text(text or "")
     if not text:
@@ -763,7 +771,7 @@ def main() -> None:
         if it["title"] == "Glossary of Terms":
             glossary = parse_glossary(it.get("blocks") or [])
         for tb in it.get("tables") or []:
-            tb["title"] = fix_text(tb.get("title") or "")
+            tb["title"] = tidy_table_title(tb.get("title") or "")
             tb["columns"] = [fix_text(c).replace("—", "–") for c in (tb.get("columns") or [])]
         polish_item(it)
         rebuild_search(it)

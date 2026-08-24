@@ -858,7 +858,7 @@
       ],
       "tables": [
         {
-          "title": "Peaches in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Peaches in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -906,7 +906,7 @@
       ],
       "tables": [
         {
-          "title": "Peaches in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Peaches in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -4974,7 +4974,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Festive Mincemeat Pie Filling in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Festive Mincemeat Pie Filling in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -4998,7 +4998,7 @@
           ]
         },
         {
-          "title": "Festive Mincemeat Pie Filling in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Festive Mincemeat Pie Filling in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -5760,7 +5760,7 @@
           ]
         },
         {
-          "title": "Tomato Juice in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Tomato Juice in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -5793,7 +5793,7 @@
           ]
         },
         {
-          "title": "Tomato Juice in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Tomato Juice in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -5944,7 +5944,7 @@
           ]
         },
         {
-          "title": "Tomato-Vegetable Blend in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Tomato-Vegetable Blend in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -5977,7 +5977,7 @@
           ]
         },
         {
-          "title": "Tomato-Vegetable Blend in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Tomato-Vegetable Blend in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -6089,7 +6089,7 @@
           ]
         },
         {
-          "title": "Crushed Tomatoes in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Crushed Tomatoes in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -6122,7 +6122,7 @@
           ]
         },
         {
-          "title": "Crushed Tomatoes in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Crushed Tomatoes in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -6292,7 +6292,7 @@
           ]
         },
         {
-          "title": "Standard Tomato Sauce in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Standard Tomato Sauce in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -6325,7 +6325,7 @@
           ]
         },
         {
-          "title": "Standard Tomato Sauce in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Standard Tomato Sauce in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -6437,7 +6437,7 @@
           ]
         },
         {
-          "title": "Water-Packed Whole Tomatoes in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Water-Packed Whole Tomatoes in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -6470,7 +6470,7 @@
           ]
         },
         {
-          "title": "Water-Packed Whole Tomatoes in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Water-Packed Whole Tomatoes in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -6591,7 +6591,7 @@
           ]
         },
         {
-          "title": "Tomato Juice-Packed Whole Tomatoes in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Tomato Juice-Packed Whole Tomatoes in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -6624,7 +6624,7 @@
           ]
         },
         {
-          "title": "Tomato Juice-Packed Whole Tomatoes in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Tomato Juice-Packed Whole Tomatoes in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -6761,7 +6761,7 @@
           ]
         },
         {
-          "title": "Raw Whole Tomatoes Without Added Liquid in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Raw Whole Tomatoes Without Added Liquid in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -6794,7 +6794,7 @@
           ]
         },
         {
-          "title": "Raw Whole Tomatoes Without Added Liquid in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Raw Whole Tomatoes Without Added Liquid in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -6906,7 +6906,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Tomatoes with Okra or Zucchini in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Tomatoes with Okra or Zucchini in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -6939,7 +6939,7 @@
           ]
         },
         {
-          "title": "Tomatoes with Okra or Zucchini in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Tomatoes with Okra or Zucchini in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -7112,7 +7112,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Spaghetti Sauce Without Meat in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Spaghetti Sauce Without Meat in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -7145,7 +7145,7 @@
           ]
         },
         {
-          "title": "Spaghetti Sauce Without Meat in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Spaghetti Sauce Without Meat in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -7260,7 +7260,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Spaghetti Sauce With Meat in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Spaghetti Sauce With Meat in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -7293,7 +7293,7 @@
           ]
         },
         {
-          "title": "Spaghetti Sauce With Meat in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Spaghetti Sauce With Meat in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -7398,7 +7398,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Mexican Tomato Sauce in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Mexican Tomato Sauce in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -7431,7 +7431,7 @@
           ]
         },
         {
-          "title": "Mexican Tomato Sauce in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Mexican Tomato Sauce in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -8904,7 +8904,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Asparagus in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Asparagus in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -8937,7 +8937,7 @@
           ]
         },
         {
-          "title": "Asparagus in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Asparagus in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -9032,7 +9032,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Beans or Peas in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Beans or Peas in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -9065,7 +9065,7 @@
           ]
         },
         {
-          "title": "Beans or Peas in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Beans or Peas in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -9210,7 +9210,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Beans, Dry, with Tomato or Molasses Sauce in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Beans, Dry, with Tomato or Molasses Sauce in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -9243,7 +9243,7 @@
           ]
         },
         {
-          "title": "Beans, Dry, with Tomato or Molasses Sauce in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Beans, Dry, with Tomato or Molasses Sauce in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -9349,7 +9349,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Lima Beans in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Lima Beans in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -9382,7 +9382,7 @@
           ]
         },
         {
-          "title": "Lima Beans in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Lima Beans in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -9485,7 +9485,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Snap and Italian Beans in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Snap and Italian Beans in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -9518,7 +9518,7 @@
           ]
         },
         {
-          "title": "Snap and Italian Beans in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Snap and Italian Beans in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -9601,7 +9601,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Beets in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Beets in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -9634,7 +9634,7 @@
           ]
         },
         {
-          "title": "Beets in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Beets in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -9723,7 +9723,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Carrots in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Carrots in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -9756,7 +9756,7 @@
           ]
         },
         {
-          "title": "Carrots in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Carrots in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -9850,7 +9850,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Cream Style Corn in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Cream Style Corn in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -9874,7 +9874,7 @@
           ]
         },
         {
-          "title": "Cream Style Corn in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Cream Style Corn in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -9956,7 +9956,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Whole Kernel Corn in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Whole Kernel Corn in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -9989,7 +9989,7 @@
           ]
         },
         {
-          "title": "Whole Kernel Corn in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Whole Kernel Corn in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -10099,7 +10099,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Mixed Vegetables in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Mixed Vegetables in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -10132,7 +10132,7 @@
           ]
         },
         {
-          "title": "Mixed Vegetables in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Mixed Vegetables in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -10210,7 +10210,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Mushrooms in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Mushrooms in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -10234,7 +10234,7 @@
           ]
         },
         {
-          "title": "Mushrooms in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Mushrooms in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -10315,7 +10315,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Okra in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Okra in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -10348,7 +10348,7 @@
           ]
         },
         {
-          "title": "Okra in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Okra in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -10436,7 +10436,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Peas, Green or English in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Peas, Green or English in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -10460,7 +10460,7 @@
           ]
         },
         {
-          "title": "Peas, Green or English in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Peas, Green or English in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -10548,7 +10548,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Peppers in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Peppers in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -10572,7 +10572,7 @@
           ]
         },
         {
-          "title": "Peppers in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Peppers in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -10682,7 +10682,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Sweet Potatoes in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Sweet Potatoes in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -10715,7 +10715,7 @@
           ]
         },
         {
-          "title": "Sweet Potatoes in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Sweet Potatoes in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -10793,7 +10793,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "White Potatoes in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "White Potatoes in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -10826,7 +10826,7 @@
           ]
         },
         {
-          "title": "White Potatoes in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "White Potatoes in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -10912,7 +10912,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Pumpkin and Winter Squash in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Pumpkin and Winter Squash in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -10945,7 +10945,7 @@
           ]
         },
         {
-          "title": "Pumpkin and Winter Squash in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Pumpkin and Winter Squash in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -11098,7 +11098,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Spinach and Other Greens in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Spinach and Other Greens in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -11131,7 +11131,7 @@
           ]
         },
         {
-          "title": "Spinach and Other Greens in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Spinach and Other Greens in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -11253,7 +11253,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Succotash in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Succotash in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -11286,7 +11286,7 @@
           ]
         },
         {
-          "title": "Succotash in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Succotash in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -11382,7 +11382,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Chicken or Rabbit in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Chicken or Rabbit in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -11439,7 +11439,7 @@
           ]
         },
         {
-          "title": "Chicken or Rabbit in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Chicken or Rabbit in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -11574,7 +11574,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Ground or Chopped Meat in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Ground or Chopped Meat in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -11607,7 +11607,7 @@
           ]
         },
         {
-          "title": "Ground or Chopped Meat in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Ground or Chopped Meat in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -11700,7 +11700,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Strips, Cubes, or Chunks of Meat in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Strips, Cubes, or Chunks of Meat in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -11733,7 +11733,7 @@
           ]
         },
         {
-          "title": "Strips, Cubes, or Chunks of Meat in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Strips, Cubes, or Chunks of Meat in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -11839,7 +11839,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Meat Stock in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Meat Stock in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -11872,7 +11872,7 @@
           ]
         },
         {
-          "title": "Meat Stock in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Meat Stock in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -11982,7 +11982,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Chile Con Carne in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Chile Con Carne in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -12006,7 +12006,7 @@
           ]
         },
         {
-          "title": "Chile Con Carne in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Chile Con Carne in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -12099,7 +12099,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Clams in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Clams in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -12132,7 +12132,7 @@
           ]
         },
         {
-          "title": "Clams in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Clams in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -12222,7 +12222,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "King and Dungeness Crab Meat in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "King and Dungeness Crab Meat in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -12273,7 +12273,7 @@
           ]
         },
         {
-          "title": "King and Dungeness Crab Meat in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "King and Dungeness Crab Meat in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -12372,7 +12372,7 @@
       "blocks": [],
       "tables": [
         {
-          "title": "Fish in Pint Jars in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Fish in Pint Jars in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -12396,7 +12396,7 @@
           ]
         },
         {
-          "title": "Fish in Pint Jars in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Fish in Pint Jars in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -12503,7 +12503,7 @@
       "blocks": [],
       "tables": [
         {
-          "title": "Fish in Quart Jars in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Fish in Quart Jars in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -12527,7 +12527,7 @@
           ]
         },
         {
-          "title": "Fish in Quart Jars in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Fish in Quart Jars in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -12741,7 +12741,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Oysters in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Oysters in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -12774,7 +12774,7 @@
           ]
         },
         {
-          "title": "Oysters in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Oysters in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -12862,7 +12862,7 @@
       "notes": [],
       "tables": [
         {
-          "title": "Smoked Fish in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Smoked Fish in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -12886,7 +12886,7 @@
           ]
         },
         {
-          "title": "Smoked Fish in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Smoked Fish in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
@@ -12981,7 +12981,7 @@
       ],
       "tables": [
         {
-          "title": "Tuna in a dial-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Tuna in a dial-gauge pressure canner",
           "canner": "dial-gauge",
           "columns": [
             "Style of pack",
@@ -13014,7 +13014,7 @@
           ]
         },
         {
-          "title": "Tuna in a weighted-gauge pressure canner Canner Pressure (PSI) at Altitudes of",
+          "title": "Tuna in a weighted-gauge pressure canner",
           "canner": "weighted-gauge",
           "columns": [
             "Style of pack",
