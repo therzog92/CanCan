@@ -97,6 +97,29 @@ def fix_text(s: str) -> str:
     s = re.sub(r"\b(\d+)to\s+", r"\1 to ", s)
     s = re.sub(r"(\d+)quart\b", r"\1-quart", s)
     s = re.sub(r"page\s+(\d)[^\d\s](\d{1,2})", r"page \1-\2", s, flags=re.I)
+    s = re.sub(r"\bTrim of\b", "Trim off", s)
+    s = re.sub(r"\btrim of\b", "trim off", s)
+    s = re.sub(r"\bslip of\b", "slip off", s)
+    s = re.sub(r"\bPeel of\b", "Peel off", s)
+    s = re.sub(r"\bpeel of\b", "peel off", s)
+    s = re.sub(r"\bill hot\b", "fill hot", s)
+    s = re.sub(r"\bill into\b", "fill into", s)
+    s = re.sub(r"and ill ", "and fill ", s)
+    s = re.sub(r"\birmer\b", "firmer", s)
+    s = re.sub(r"\bibrous\b", "fibrous", s)
+    s = s.replace("sealing are of", "sealing area of")
+    s = s.replace("USDA staf ", "USDA staff ")
+    s = s.replace("Cool briely", "Cool briefly")
+    s = s.replace("in bases", "fin bases")
+    s = s.replace("afects", "affects")
+    s = s.replace("strong-lavored", "strong-flavored")
+    s = s.replace("rockish", "rockfish")
+    s = s.replace("latish", "flatfish")
+    s = s.replace("lounder", "flounder")
+    s = s.replace("Don—t", "Don't")
+    s = s.replace("powered dry mustard", "powdered dry mustard")
+    s = re.sub(r"\bwill it\b", "will fit", s)
+    s = re.sub(r"\birst\b", "first", s)
     return re.sub(r"\s+", " ", s).strip()
 
 
@@ -315,6 +338,148 @@ def tidy_table_cell(cell) -> str:
     return t
 
 
+BW4 = ["Style of pack", "Jar size", "0–1,000 ft", "1,001–3,000 ft", "3,001–6,000 ft", "Above 6,000 ft"]
+DG = ["Style of pack", "Jar size", "Process time", "0–2,000 ft", "2,001–4,000 ft", "4,001–6,000 ft", "6,001–8,000 ft"]
+WG = ["Style of pack", "Jar size", "Process time", "0–1,000 ft", "Above 1,000 ft"]
+TABLE_BLEED = re.compile(
+    r"Recommended Recommended process|Process Process Time Time at at Altitudes",
+    re.I,
+)
+JUNK_CELL = re.compile(
+    r"above or Pints|sliced or Quarts|whole or Quarts|^sour or$|Orange or Quarts",
+    re.I,
+)
+COPY_TABLES = {
+    "beans-baked": ("beans-dry-with-tomato-or-molasses-sauce", "Beans, Baked"),
+    "squash-winter-cubed": ("pumpkins-and-winter-squash-cubed", "Winter squash (cubed)"),
+    "blender-ketchup": ("tomato-ketchup", "Blender Ketchup"),
+    "country-western-ketchup": ("tomato-ketchup", "Country Western Ketchup"),
+    "pickled-baby-carrots": ("pickled-carrots", "Pickled Baby Carrots"),
+}
+
+
+def bw_table(food: str, rows: list) -> dict:
+    return {"title": f"{food} in a boiling-water canner", "canner": "boiling-water", "columns": BW4, "rows": rows}
+
+
+def dg_table(food: str, rows: list) -> dict:
+    return {"title": f"{food} in a dial-gauge pressure canner", "canner": "dial-gauge", "columns": DG, "rows": rows}
+
+
+def wg_table(food: str, rows: list) -> dict:
+    return {"title": f"{food} in a weighted-gauge pressure canner", "canner": "weighted-gauge", "columns": WG, "rows": rows}
+
+
+def drop_junk_table_rows(tb: dict) -> None:
+    kept = []
+    for row in tb.get("rows") or []:
+        if not isinstance(row, list):
+            kept.append(row)
+            continue
+        joined = " ".join(str(c) for c in row)
+        if JUNK_CELL.search(joined):
+            continue
+        if not any(str(c).strip() for c in row[:2]) and not re.search(r"\d", joined):
+            continue
+        kept.append(row)
+    tb["rows"] = kept
+
+
+def scrub_table_bleed(it: dict) -> None:
+    it["procedure"] = [p for p in (it.get("procedure") or []) if not TABLE_BLEED.search(p)]
+    it["steps"] = [s for s in (it.get("steps") or []) if not TABLE_BLEED.search(s.get("text") or "")]
+    it["blocks"] = [b for b in (it.get("blocks") or []) if not TABLE_BLEED.search(b.get("text") or "")]
+
+
+def retitle_copied_tables(tables: list, food: str) -> list:
+    out = []
+    for tb in tables:
+        tb = dict(tb)
+        title = tb.get("title") or ""
+        m = re.search(r" in a .+", title)
+        tb["title"] = food + (m.group(0) if m else "")
+        tb["rows"] = [list(r) if isinstance(r, list) else r for r in (tb.get("rows") or [])]
+        tb["columns"] = list(tb.get("columns") or [])
+        out.append(tb)
+    return out
+
+
+def apply_usda_tables(items: list[dict]) -> None:
+    by_id = {it.get("id"): it for it in items}
+    overrides = {
+        "peach-pie-filling": [
+            bw_table("Peach Pie Filling", [["Hot", "Pints or quarts", "30 min", "35", "40", "45"]])
+        ],
+        "grapes-whole": [
+            bw_table(
+                "Grapes, whole",
+                [
+                    ["Hot", "Pints or quarts", "10 min", "15", "15", "20"],
+                    ["Raw", "Pints", "15", "20", "20", "25"],
+                    ["Raw", "Quarts", "20", "25", "30", "35"],
+                ],
+            )
+        ],
+        "soups": [
+            dg_table(
+                "Soups",
+                [
+                    ["Hot", "Pints", "60 min*", "11 lb", "12 lb", "13 lb", "14 lb"],
+                    ["Hot", "Quarts", "75*", "11", "12", "13", "14"],
+                ],
+            ),
+            wg_table(
+                "Soups",
+                [
+                    ["Hot", "Pints", "60 min*", "10 lb", "15 lb"],
+                    ["Hot", "Quarts", "75*", "10", "15"],
+                ],
+            ),
+        ],
+        "oysters": [
+            dg_table("Oysters", [["", "Half-pints or pints", "75 min", "11 lb", "12 lb", "13 lb", "14 lb"]]),
+            wg_table("Oysters", [["", "Half-pints or pints", "75 min", "10 lb", "15 lb"]]),
+        ],
+        "tuna": [
+            dg_table("Tuna", [["", "Half-pints or pints", "100 min", "11 lb", "12 lb", "13 lb", "14 lb"]]),
+            wg_table("Tuna", [["", "Half-pints or pints", "100 min", "10 lb", "15 lb"]]),
+        ],
+    }
+    for it in items:
+        scrub_table_bleed(it)
+        for tb in it.get("tables") or []:
+            drop_junk_table_rows(tb)
+            if "pie filling" in (it.get("title") or "").lower() and tb.get("canner") == "boiling-water":
+                for row in tb.get("rows") or []:
+                    if isinstance(row, list) and len(row) > 1 and re.fullmatch(r"pints?", str(row[1]), re.I):
+                        row[1] = "Pints or quarts"
+        iid = it.get("id")
+        if iid in overrides:
+            it["tables"] = overrides[iid]
+            it["listed"] = True
+            methods = []
+            for tb in it["tables"]:
+                if tb["canner"] == "boiling-water" and "boiling-water" not in methods:
+                    methods.append("boiling-water")
+                if tb["canner"] in {"dial-gauge", "weighted-gauge"} and "pressure" not in methods:
+                    methods.append("pressure")
+            if methods:
+                it["methods"] = methods
+        if iid == "soups":
+            note = "Process 100 minutes if soup contains seafood."
+            it["cautions"] = list(dict.fromkeys((it.get("cautions") or []) + [note]))
+    for dest_id, (src_id, food) in COPY_TABLES.items():
+        dest = by_id.get(dest_id)
+        src = by_id.get(src_id)
+        if not dest or not src or not (src.get("tables") or []):
+            continue
+        if dest.get("tables"):
+            continue
+        dest["tables"] = retitle_copied_tables(src["tables"], food)
+        dest["methods"] = list(src.get("methods") or dest.get("methods") or [])
+        dest["listed"] = True
+
+
 def short_yield(text: str) -> str:
     text = fix_text(text or "")
     if not text:
@@ -378,8 +543,10 @@ STUB_RELATED = {
     "pickled-baby-carrots": "pickled-carrots",
     "cantaloupe-pickles-no-sugar-added": "cantaloupe-pickles",
     "country-western-ketchup": "tomato-ketchup",
+    "blender-ketchup": "tomato-ketchup",
     "tomatoes-whole-or-halved-packed-in-tomato-juice": "tomatoes-whole-or-halved-packed-in-water",
     "tomatoes-whole-or-halved-packed-raw-without-added-liquid": "tomatoes-whole-or-halved-packed-in-water",
+    "beans-baked": "beans-dry-with-tomato-or-molasses-sauce",
     "fish-in-quart-jars": "fish-in-pint-jars",
     "fish-in-pint-jars": "fish-in-quart-jars",
 }
@@ -500,6 +667,8 @@ SKIP_PROMOTE = {
     "revised-2015",
     "salsa-recipes",
     "pie-fillings",
+    "ensuring-high-quality-canned-foods",
+    "glossary-of-terms",
 }
 
 
@@ -682,7 +851,7 @@ def polish_item(it: dict) -> None:
     iid = it.get("id") or ""
     if iid in TITLE_BY_ID:
         it["title"] = TITLE_BY_ID[iid]
-    if iid in ("revised-2015", "acknowledgments"):
+    if iid in ("revised-2015", "acknowledgments", "glossary-of-terms"):
         it["hidden"] = True
     promote_from_blocks(it)
     lift_labeled_fields(it)
@@ -716,6 +885,16 @@ def polish_item(it: dict) -> None:
         if extra:
             it["cautions"] = list(dict.fromkeys((it.get("cautions") or []) + extra))
             it["steps"] = [s for s in it["steps"] if s["kind"] != "caution"]
+
+    if iid == "ensuring-high-quality-canned-foods":
+        it["kind"] = "article"
+        it["listed"] = False
+        if not it.get("blocks"):
+            texts = [t for t in (it.get("intro") or []) + (it.get("procedure") or []) if t]
+            it["blocks"] = [{"type": "p", "text": t} for t in texts]
+        it["steps"] = []
+        it["procedure"] = []
+        it["ingredients"] = []
 
 
 def attach_hubs(items: list[dict]) -> None:
@@ -796,6 +975,9 @@ def main() -> None:
         cleaned_items.append(it)
 
     attach_hubs(cleaned_items)
+    apply_usda_tables(cleaned_items)
+    for it in cleaned_items:
+        rebuild_search(it)
     data["items"] = cleaned_items
     data["glossary"] = glossary
     data["source"]["app"] = "CanCan"
