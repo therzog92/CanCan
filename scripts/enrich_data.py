@@ -8,6 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "app" / "data.json"
+if not SRC.exists():
+    SRC = ROOT / "docs" / "data.json"
 OUT_JSON = ROOT / "docs" / "data.json"
 OUT_JS = ROOT / "docs" / "data.js"
 
@@ -46,7 +48,7 @@ GLOSSARY_TERMS = [
 ]
 
 PACK_SPLIT = re.compile(
-    r"(?=(?:Hot pack|Raw pack|Hot Pack|Raw Pack)\b)",
+    r"(?:(?<=^)|(?<=[.!?]\s))(?=(?:Hot pack|Raw pack|Hot Pack|Raw Pack)\b)",
     re.I,
 )
 SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"“])")
@@ -63,7 +65,14 @@ def fix_text(s: str) -> str:
     # broken possessives from PDF: Safety—s / Safety s
     s = re.sub(r"([A-Za-z])[—–\-']s\b", r"\1's", s)
     s = re.sub(r"([A-Za-z])�s\b", r"\1's", s)
-    s = s.replace("6to ", "6- to ").replace("heatprocessing", "heat-processing")
+    s = re.sub(r"(?<![A-Za-z])ish\b", "fish", s)
+    s = re.sub(r"\bins,", "fins,", s)
+    s = re.sub(r"f+irm packing", "firm packing", s)
+    s = re.sub(r"\birm\b", "firm", s)
+    s = s.replace("ilets", "fillets")
+    s = s.replace("ifinished", "finished")
+    s = s.replace("diferent", "different")
+    s = s.replace("peel the recipes", "peel the peppers")
     s = s.replace("1or ", "1- or ")
     s = re.sub(r"page\s+(\d)[^\d\s](\d{1,2})", r"page \1-\2", s, flags=re.I)
     return re.sub(r"\s+", " ", s).strip()
@@ -116,7 +125,7 @@ def split_sentences(text: str) -> list[str]:
         part = part.strip()
         if not part:
             continue
-        if merged and (
+        if merged and not re.match(r"^(Caution|Warning)\b", part, re.I) and (
             len(merged[-1]) < 55
             or merged[-1].endswith(("e.g.", "U.S.", "pH", "qt.", "pt."))
             or re.search(r"\b(?:see page|see p\.)\s*$", merged[-1], re.I)
@@ -139,9 +148,15 @@ def procedure_steps(paragraphs: list[str]) -> list[dict]:
                 para,
                 flags=re.I | re.S,
             )
+            if not m:
+                m = re.match(
+                    r"^Caution\s*:?\s*([^.!?]+[.!?])\s*(.*)$",
+                    para,
+                    flags=re.I | re.S,
+                )
             if m:
                 steps.append({"kind": "caution", "text": re.sub(r"^Caution\s*:\s*", "", m.group(1), flags=re.I)})
-                para = m.group(2).strip()
+                para = (m.group(2) or "").strip()
                 if not para:
                     continue
             else:
@@ -201,6 +216,456 @@ def parse_glossary(blocks: list[dict]) -> list[dict]:
     return list(uniq.values())
 
 
+PICKLED_ASPARAGUS_INGS = [
+    "For 6 wide-mouth pint jars:",
+    "10 lbs asparagus",
+    "6 large garlic cloves",
+    "4-1/2 cups water",
+    "4-1/2 cups white distilled vinegar (5%)",
+    "6 small hot peppers (optional)",
+    "1/2 cup canning salt",
+    "3 tsp dill seed",
+    "For 7 twelve-ounce jars:",
+    "7 lbs asparagus",
+    "7 large garlic cloves",
+    "3 cups water",
+    "3 cups white distilled vinegar (5%)",
+    "7 small hot peppers (optional)",
+    "1/3 cup canning salt",
+    "2 tsp dill seed",
+]
+
+
+def looks_like_process_table(table: dict) -> bool:
+    title = (table.get("title") or "").lower()
+    return "canner" in title or "process" in title
+
+
+def short_yield(text: str) -> str:
+    text = fix_text(text or "")
+    if not text:
+        return ""
+    extra = ""
+    parts = re.split(r"\s+(?=Storage Notes:)", text, maxsplit=1)
+    text = parts[0].strip()
+    if len(parts) > 1:
+        extra = parts[1].strip()
+    if re.search(r"\blbs asparagus\b", text, re.I) and "vinegar" in text.lower():
+        return "6 wide-mouth pint jars or 7 twelve-ounce jars"
+    m = re.match(
+        r"^(?:Yield:\s*)?(About\s+.{3,70}?(?:jars?|pints?|quarts?|half-pints?).{0,24})",
+        text,
+        re.I,
+    )
+    if m:
+        return m.group(1).rstrip(" .")
+    if len(text) <= 72 and not re.search(r"\b\d+\s+lbs\b", text):
+        return re.sub(r"^Yield:\s*", "", text, flags=re.I)
+    m = re.search(r"(About\s+\d+[^.]*?(?:jars?|pints?|quarts?))", text, re.I)
+    if m:
+        return m.group(1)
+    if len(text) > 80:
+        return ""
+    return text
+
+
+ING_SPLIT = re.compile(
+    r"(?<=\S)\s+(?=\d[\d\s./-]*\s?(?:lb|lbs|pound|pounds|cup|cups|tbsp|tsp|oz)\b)",
+    re.I,
+)
+SALSA_HEAD = re.compile(
+    r"^(ACIDS|TOMATOES|TOMATILLOS|PEPPERS|SPICES AND HERBS|OTHER|IMPORTANT)\b\s*",
+    re.I,
+)
+NOT_RECIPE_INDEX = re.compile(
+    r"^(example\s+[abc]\b|making |extracting |remaking )|baby food",
+    re.I,
+)
+TITLE_BY_ID = {
+    "ingredients": "Pickle ingredients",
+    "ingredients-2": "Jam ingredients",
+    "preventing-spoilage": "Preventing pickle spoilage",
+    "preventing-spoilage-2": "Preventing jam spoilage",
+    "tomatoes-crushed-with-no-added-liquid": "Crushed tomatoes (no added liquid)",
+    "tomatoes-whole-or-halved-packed-in-water": "Whole or halved tomatoes (packed in water)",
+    "tomatoes-whole-or-halved-packed-in-tomato-juice": "Whole or halved tomatoes (packed in tomato juice)",
+    "tomatoes-whole-or-halved-packed-raw-without-added-liquid": "Whole or halved tomatoes (packed raw, no added liquid)",
+    "refrigerated-apple-spread-made-with-gelatin": "Refrigerated apple spread (made with gelatin)",
+    "refrigerator-grape-spread-made-with-gelatin": "Refrigerator grape spread (made with gelatin)",
+    "revised-2015": "Agriculture Information Bulletin No. 539",
+}
+STUB_RELATED = {
+    "peach-salsa": "mango-salsa",
+    "apricots-halved-or-sliced": "peaches-halved-or-sliced",
+    "nectarines-halved-or-sliced": "peaches-halved-or-sliced",
+    "squash-winter-cubed": "pumpkins-and-winter-squash-cubed",
+    "pickled-baby-carrots": "pickled-carrots",
+    "cantaloupe-pickles-no-sugar-added": "cantaloupe-pickles",
+    "country-western-ketchup": "tomato-ketchup",
+    "tomatoes-whole-or-halved-packed-in-tomato-juice": "tomatoes-whole-or-halved-packed-in-water",
+    "tomatoes-whole-or-halved-packed-raw-without-added-liquid": "tomatoes-whole-or-halved-packed-in-water",
+    "fish-in-quart-jars": "fish-in-pint-jars",
+    "fish-in-pint-jars": "fish-in-quart-jars",
+}
+SALSA_HEAD_LABEL = {
+    "ACIDS": "Acids",
+    "TOMATOES": "Tomatoes",
+    "TOMATILLOS": "Tomatillos",
+    "PEPPERS": "Peppers",
+    "SPICES AND HERBS": "Spices and herbs",
+    "OTHER": "Onions and other ingredients",
+    "IMPORTANT": "What you may change",
+}
+
+
+def salsa_ingredient_chapter(it: dict) -> None:
+    it["kind"] = "article"
+    it["title"] = "Salsa ingredients"
+    it["kicker"] = "This is not a recipe. It is the USDA ingredient rules that apply to every salsa in this guide."
+    it["blurb"] = "Not a recipe"
+    it["methods"] = []
+    it["ingredients"] = []
+    it["steps"] = []
+    it["listed"] = False
+    it["hub"] = False
+    if it.get("procedure"):
+        blocks: list[dict] = [
+            {
+                "type": "p",
+                "text": "Read this before you make Chile Salsa, tomato salsa, fruit salsa, or taco sauce. Amounts of tomatoes, peppers, onions, and acid are safety limits, not suggestions.",
+            }
+        ]
+        for para in it.get("procedure") or []:
+            para = fix_text(para)
+            if not para:
+                continue
+            m = SALSA_HEAD.match(para)
+            if m:
+                key = m.group(1).upper()
+                blocks.append({"type": "h2", "text": SALSA_HEAD_LABEL.get(key, key.title())})
+                rest = para[m.end() :].strip()
+                if rest:
+                    blocks.append({"type": "p", "text": rest})
+                continue
+            if para[0].islower() and blocks and blocks[-1].get("type") == "p":
+                blocks[-1]["text"] = blocks[-1]["text"] + " " + para
+                continue
+            blocks.append({"type": "p", "text": para})
+        for c in it.get("cautions") or []:
+            blocks.append({"type": "caution", "text": fix_text(c)})
+        it["blocks"] = blocks
+        it["procedure"] = []
+        it["cautions"] = []
+        it["intro"] = []
+    it["blocks"] = tidy_salsa_blocks(it.get("blocks") or [])
+
+
+def tidy_salsa_blocks(blocks: list[dict]) -> list[dict]:
+    out: list[dict] = []
+    saw_tomatoes = any((b.get("text") or "") == "Tomatoes" for b in blocks)
+    for b in blocks:
+        text = (b.get("text") or "").replace("peel the recipes", "peel the peppers")
+        block = {**b, "text": text}
+        if (
+            not saw_tomatoes
+            and block.get("type") == "p"
+            and text.startswith("The type of tomato")
+        ):
+            out.append({"type": "h2", "text": "Tomatoes"})
+            saw_tomatoes = True
+        out.append(block)
+    return out
+
+
+def promote_chile_salsa(it: dict) -> None:
+    if it.get("kind") == "recipe" and it.get("ingredients"):
+        return
+    if it.get("id") != "chile-salsa-hot-tomato-pepper-sauce":
+        return
+    ings: list[str] = []
+    procedure: list[str] = []
+    yld = it.get("yield")
+    for b in it.get("blocks") or []:
+        t = fix_text(b.get("text") or "")
+        low = t.lower()
+        if low.startswith("yield:"):
+            yld = t.split(":", 1)[1].strip()
+        elif low.startswith("procedure:"):
+            procedure.append(re.sub(r"^Procedure:\s*", "", t, flags=re.I))
+        elif re.match(r"^\d", t) and re.search(r"\b(tomato|pepper|onion)\b", t, re.I):
+            ings = [fix_text(x) for x in ING_SPLIT.split(t) if x.strip()]
+    if not ings and not procedure:
+        return
+    it["kind"] = "recipe"
+    it["listed"] = True
+    it["ingredients"] = ings
+    it["procedure"] = procedure
+    it["yield"] = yld
+    it["blocks"] = []
+    it["steps"] = []
+
+
+FIELD_LABEL = re.compile(
+    r"^(Quantity|Quality|Yield|Note|Notes|Optional|Procedure(?:\s+for\b[^:]*)?)\s*:\s*(.*)$",
+    re.I | re.S,
+)
+ARTICLE_HEAD = re.compile(
+    r"^(Quantity|Quality|Yield|Note|Notes|Optional|Acidification|Recommendation|Procedure(?:\s+for\b[^:]*)?)\s*:\s*(.*)$",
+    re.I | re.S,
+)
+PROC_START = re.compile(
+    r"^(raw pack|hot pack|fill hot|cut the|cut cleaned|split fish|for most|for halibut|carefully clean|processing change|remove air)\b",
+    re.I,
+)
+SKIP_PROMOTE = {
+    "selection-and-preparation-of-ingredients",
+    "chile-salsa-hot-tomato-pepper-sauce",
+    "acknowledgments",
+    "revised-2015",
+    "salsa-recipes",
+    "pie-fillings",
+}
+
+
+def apply_labeled_field(it: dict, label: str, rest: str) -> None:
+    key = label.lower()
+    rest = fix_text(rest)
+    if not rest:
+        return
+    if key.startswith("quantity") and not it.get("quantity"):
+        it["quantity"] = rest
+    elif key.startswith("quality") and not it.get("quality"):
+        it["quality"] = rest
+    elif key.startswith("yield") and not it.get("yield"):
+        it["yield"] = rest
+    elif key.startswith("note") or key.startswith("optional"):
+        notes = it.get("notes") or []
+        prefix = "Optional: " if key.startswith("optional") else ""
+        notes.append(prefix + rest)
+        it["notes"] = list(dict.fromkeys(notes))
+    elif key.startswith("procedure"):
+        proc = it.get("procedure") or []
+        proc.append(rest)
+        it["procedure"] = proc
+
+
+def lift_labeled_fields(it: dict) -> None:
+    kept_intro = []
+    for text in it.get("intro") or []:
+        m = FIELD_LABEL.match(text)
+        if m:
+            apply_labeled_field(it, m.group(1), m.group(2))
+        else:
+            kept_intro.append(text)
+    it["intro"] = kept_intro
+    kept_proc = []
+    for text in it.get("procedure") or []:
+        m = FIELD_LABEL.match(text)
+        if m:
+            apply_labeled_field(it, m.group(1), m.group(2))
+        else:
+            kept_proc.append(text)
+    it["procedure"] = kept_proc
+
+
+def headingize_article_labels(it: dict) -> None:
+    if it.get("kind") != "article":
+        return
+    if it.get("id") in SKIP_PROMOTE:
+        return
+    out: list[dict] = []
+    for b in it.get("blocks") or []:
+        text = fix_text(b.get("text") or "")
+        if not text:
+            continue
+        m = ARTICLE_HEAD.match(text) if b.get("type") in (None, "p") else None
+        if m:
+            raw = m.group(1)
+            heading = "Procedure" if raw.lower().startswith("procedure") else raw[:1].upper() + raw[1:].lower()
+            if heading.lower() == "notes":
+                heading = "Notes"
+            out.append({"type": "h2", "text": heading})
+            rest = (m.group(2) or "").strip()
+            if rest:
+                out.append({"type": "p", "text": rest})
+            continue
+        out.append({**b, "text": text})
+    it["blocks"] = out
+
+
+def promote_from_blocks(it: dict) -> None:
+    if it.get("kind") != "article":
+        return
+    if it.get("id") in SKIP_PROMOTE or it.get("hub") or it.get("hidden"):
+        return
+    intro: list[str] = []
+    procedure: list[str] = []
+    cautions = list(it.get("cautions") or [])
+    pending: list[tuple[str, str]] = []
+    ingredients = list(it.get("ingredients") or [])
+    for b in it.get("blocks") or []:
+        text = fix_text(b.get("text") or "")
+        if not text:
+            continue
+        if b.get("type") == "caution":
+            cautions.append(text)
+            continue
+        m = FIELD_LABEL.match(text)
+        if m:
+            label, rest = m.group(1), m.group(2)
+            if label.lower().startswith("procedure"):
+                procedure.append(fix_text(rest))
+            else:
+                pending.append((label, rest))
+            continue
+        if PROC_START.match(text):
+            procedure.append(text)
+            continue
+        if (
+            not ingredients
+            and re.match(r"^\d", text)
+            and re.search(r"\b(lb|lbs|cup|tsp|tbsp)\b", text, re.I)
+        ):
+            ingredients = [fix_text(x) for x in ING_SPLIT.split(text) if x.strip()]
+            continue
+        intro.append(text)
+    if not procedure and not ingredients:
+        return
+    for label, rest in pending:
+        apply_labeled_field(it, label, rest)
+    if intro and not it.get("quality") and re.search(r"salmon|mackerel|trout|blue,", intro[0], re.I):
+        it["quality"] = intro.pop(0)
+    it["kind"] = "recipe"
+    it["intro"] = intro
+    it["procedure"] = procedure
+    it["ingredients"] = ingredients
+    it["cautions"] = list(dict.fromkeys(cautions))
+    it["blocks"] = []
+    it["steps"] = []
+
+
+def polish_item(it: dict) -> None:
+    title = it.get("title") or ""
+    if title == "General" and it.get("guide") == 2:
+        it["title"] = "Preparing and using syrups"
+    elif title == "General" and it.get("guide") == 3:
+        it["title"] = "Tomato quality and acidification"
+    elif title.startswith("FISH "):
+        it["title"] = "Fish" + title[4:]
+    elif title.startswith("CHILE SALSA"):
+        it["title"] = "Chile Salsa (Hot Tomato-Pepper Sauce)"
+
+    raw_yield = it.get("yield") or ""
+    if "Storage Notes:" in raw_yield:
+        y, note = re.split(r"\s+Storage Notes:\s*", raw_yield, maxsplit=1)
+        it["yield"] = short_yield(y) or y.strip()
+        notes = it.get("notes") or []
+        notes.append("Storage notes: " + note.strip())
+        it["notes"] = list(dict.fromkeys(notes))
+    elif raw_yield:
+        cleaned = short_yield(raw_yield)
+        it["yield"] = cleaned
+
+    if it.get("id") == "pickled-asparagus" or title == "Pickled Asparagus":
+        it["yield"] = "6 wide-mouth pint jars or 7 twelve-ounce jars"
+        if not it.get("ingredients"):
+            it["ingredients"] = PICKLED_ASPARAGUS_INGS
+
+    tlow = (it.get("title") or "").lower()
+    proc = " ".join(it.get("procedure") or [])
+    if tlow == "peach salsa" or re.search(r"Follow directions for Mango Salsa", proc, re.I):
+        it["related"] = list(dict.fromkeys((it.get("related") or []) + ["mango-salsa"]))
+
+    tables = it.get("tables") or []
+    if any(looks_like_process_table(tb) for tb in tables):
+        it["listed"] = True
+        if not it.get("methods"):
+            blob = " ".join((tb.get("title") or "") for tb in tables).lower()
+            methods = []
+            if "pressure" in blob:
+                methods.append("pressure")
+            if "boiling" in blob or "water" in blob:
+                methods.append("boiling-water")
+            if methods:
+                it["methods"] = methods
+
+    empty = (
+        not (it.get("ingredients") or [])
+        and not (it.get("steps") or [])
+        and not (it.get("procedure") or [])
+        and not (it.get("blocks") or [])
+        and not tables
+    )
+    if tlow == "recipes" and empty:
+        it["hidden"] = True
+
+    if tlow in ("salsa recipes", "pie fillings"):
+        it["hub"] = True
+        it["methods"] = []
+
+    iid = it.get("id") or ""
+    if iid in TITLE_BY_ID:
+        it["title"] = TITLE_BY_ID[iid]
+    if iid in ("revised-2015", "acknowledgments"):
+        it["hidden"] = True
+    promote_from_blocks(it)
+    lift_labeled_fields(it)
+    if iid == "selection-and-preparation-of-ingredients":
+        salsa_ingredient_chapter(it)
+    promote_chile_salsa(it)
+    headingize_article_labels(it)
+    if iid in STUB_RELATED:
+        it["related"] = list(dict.fromkeys((it.get("related") or []) + [STUB_RELATED[iid]]))
+
+    if it.get("listed") and NOT_RECIPE_INDEX.search(it.get("title") or ""):
+        it["listed"] = False
+
+    if it.get("kind") == "recipe" and not it.get("steps"):
+        it["steps"] = procedure_steps(it.get("procedure") or [])
+        extra = [s["text"] for s in it["steps"] if s["kind"] == "caution"]
+        if extra:
+            it["cautions"] = list(dict.fromkeys((it.get("cautions") or []) + extra))
+            it["steps"] = [s for s in it["steps"] if s["kind"] != "caution"]
+
+
+def attach_hubs(items: list[dict]) -> None:
+    by_id = {it["id"]: it for it in items}
+
+    def kids(predicate):
+        return [it["id"] for it in items if predicate(it)]
+
+    salsa = by_id.get("salsa-recipes")
+    if salsa:
+        salsa["hub"] = True
+        salsa["methods"] = []
+        salsa["kicker"] = "Every salsa below must follow the USDA ingredient rules. Open Salsa ingredients before you start."
+        salsa["children"] = kids(
+            lambda it: it["id"] != "salsa-recipes"
+            and not it.get("hidden")
+            and (
+                "salsa" in it["title"].lower()
+                or it["id"]
+                in (
+                    "chile-salsa-hot-tomato-pepper-sauce",
+                    "tomato-taco-sauce",
+                    "selection-and-preparation-of-ingredients",
+                )
+            )
+        )
+        sel = by_id.get("selection-and-preparation-of-ingredients")
+        if sel:
+            sel["children"] = [c for c in salsa["children"] if c != sel["id"]]
+
+    pies = by_id.get("pie-fillings")
+    if pies:
+        pies["hub"] = True
+        pies["methods"] = []
+        pies["kicker"] = "These are the USDA pie filling recipes. The notes above are about ClearJel, not a filling by themselves."
+        pies["children"] = kids(
+            lambda it: it["id"] != "pie-fillings" and "pie filling" in it["title"].lower()
+        )
+
+
 def main() -> None:
     data = json.loads(SRC.read_text(encoding="utf-8"))
     glossary = []
@@ -232,14 +697,16 @@ def main() -> None:
         for tb in it.get("tables") or []:
             tb["title"] = fix_text(tb.get("title") or "")
             tb["columns"] = [fix_text(c).replace("—", "–") for c in (tb.get("columns") or [])]
+        polish_item(it)
         cleaned_items.append(it)
 
+    attach_hubs(cleaned_items)
     data["items"] = cleaned_items
     data["glossary"] = glossary
     data["source"]["app"] = "CanCan"
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
-    payload = json.dumps(data, ensure_ascii=False)
-    OUT_JSON.write_text(payload, encoding="utf-8")
+    payload = json.dumps(data, ensure_ascii=False, indent=2)
+    OUT_JSON.write_text(payload + "\n", encoding="utf-8")
     OUT_JS.write_text("window.CANNING_DATA = " + payload + ";\n", encoding="utf-8")
     recipes = [i for i in cleaned_items if i["kind"] == "recipe"]
     stepped = [i for i in recipes if len(i.get("steps") or []) > 1]

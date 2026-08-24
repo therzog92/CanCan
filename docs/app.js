@@ -1,6 +1,8 @@
 const DATA = window.CANNING_DATA;
 const main = document.querySelector("#main");
 const favBtn = document.querySelector("#fav-toggle");
+const backBtn = document.querySelector("#back-btn");
+const navStack = [];
 
 function tidy(value) {
   return String(value || "")
@@ -16,6 +18,302 @@ function esc(value) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+function byTitle(a, b) {
+  return tidy(a.title).localeCompare(tidy(b.title), undefined, { sensitivity: "base" });
+}
+
+function isHidden(item) {
+  return Boolean(item.hidden);
+}
+
+function isHub(item) {
+  return Boolean(item.hub) || /^(salsa recipes|pie fillings)$/i.test(tidy(item.title));
+}
+
+function recipeLike(item) {
+  return !isHidden(item) && (item.kind === "recipe" || item.listed || isHub(item));
+}
+
+function recipes() {
+  return DATA.items.filter(recipeLike);
+}
+
+function findItem(id) {
+  return DATA.items.find((i) => i.id === id);
+}
+
+function currentHash() {
+  return location.hash || "#/";
+}
+
+function rememberHash() {
+  const h = currentHash();
+  if (navStack.length >= 2 && navStack[navStack.length - 2] === h) {
+    navStack.pop();
+    return;
+  }
+  if (navStack[navStack.length - 1] !== h) navStack.push(h);
+  if (navStack.length > 40) navStack.shift();
+}
+
+function goBack() {
+  if (navStack.length >= 2) location.hash = navStack[navStack.length - 2];
+  else location.hash = "#/";
+}
+
+function updateBackBtn() {
+  const { parts } = parseHash();
+  backBtn.hidden = !parts[0];
+}
+
+const HINTS = {
+  "1-11": {
+    title: "Ascorbic acid solution",
+    body: `<p>To keep peeled or cut fruit from darkening, hold it in a solution of 3 grams (3,000 milligrams) ascorbic acid per gallon of cold water. That also helps mushrooms and potatoes, and it prevents stem-end darkening in cherries and grapes.</p>
+      <ul>
+        <li><strong>Pure powder:</strong> 1 level teaspoon is about 3 grams — use 1 teaspoon per gallon of water.</li>
+        <li><strong>Vitamin C tablets:</strong> crush six 500-milligram tablets per gallon of water.</li>
+        <li><strong>Commercial ascorbic/citric mixes:</strong> follow the label. Citric acid alone is less effective.</li>
+      </ul>`,
+  },
+  "1-14": {
+    title: "Sterilizing empty jars",
+    body: `<p>Jams, jellies, and pickled products processed less than 10 minutes need sterile jars. Wash jars, then submerge them right-side-up in a boiling-water canner with 1 inch of water above the tops. Boil 10 minutes below 1,000 ft; add 1 minute per extra 1,000 ft. Keep jars in the hot water until you fill them.</p>
+      <p>Do not presterilize jars for pressure-canned food, or for fruits, tomatoes, and pickled foods processed 10 minutes or longer in boiling water. Wash those jars and keep them hot until filling.</p>`,
+  },
+  "1-30": {
+    title: "Jams with added pectin",
+    related: "making-jams-and-jellies-with-added-pectin",
+    relatedTitle: "Making jams and jellies with added pectin",
+    body: `<p>Use a tested pectin recipe. Do not cut the sugar in a regular pectin recipe — the gel will fail and the product may spoil.</p>`,
+  },
+  "1-31": {
+    title: "Canned foods for special diets",
+    related: "canned-foods-for-special-diets",
+    relatedTitle: "Canned foods for special diets",
+    body: `<p>You can can fruit without sugar, and some vegetables without salt, if you still use the USDA process time. Sugar and salt are for flavor, not safety, in those products.</p>`,
+  },
+  "2-5": {
+    title: "Canning syrups",
+    related: "general",
+    relatedTitle: "Preparing and using syrups",
+    body: `<p>Syrup is optional — fruit can also be packed in juice or water. A very light syrup is closest to the fruit’s own sugar.</p>
+      <p>For a 9-pint load, combine water and sugar and bring to a boil:</p>
+      <ul>
+        <li>Very light (10%): 6½ cups water + ¾ cup sugar</li>
+        <li>Light (20%): 5¾ cups water + 1½ cups sugar</li>
+        <li>Medium (30%): 5¼ cups water + 2¼ cups sugar</li>
+        <li>Heavy (40%): 5 cups water + 3¼ cups sugar</li>
+        <li>Very heavy (50%): 4¼ cups water + 4¼ cups sugar</li>
+      </ul>`,
+  },
+  "2-19": {
+    title: "Same process as peaches",
+    related: "peaches-halved-or-sliced",
+    relatedTitle: "Peaches—Halved or Sliced",
+    body: `<p>Apricots and nectarines use the peach procedure and the same process times.</p>`,
+  },
+  "3-5": {
+    title: "Acidifying tomatoes",
+    related: "general-2",
+    relatedTitle: "Tomato quality and acidification",
+    body: `<p>Add bottled lemon juice or citric acid to every jar of whole, crushed, or juiced tomatoes: 2 tablespoons lemon juice or ½ teaspoon citric acid per quart; 1 tablespoon lemon juice or ¼ teaspoon citric acid per pint. Add it to the jar before filling. You may add a little sugar to offset the taste. Do not can tomatoes from dead or frost-killed vines.</p>`,
+  },
+  "3-9": {
+    title: "Tomatoes packed in juice",
+    related: "tomatoes-whole-or-halved-packed-in-tomato-juice",
+    relatedTitle: "Tomatoes—whole or halved (packed in tomato juice)",
+    body: `<p>Use the packed-in-juice tomato recipe for this style of pack, including acidification.</p>`,
+  },
+  "3-10": {
+    title: "Tomatillos",
+    related: "tomatillos",
+    relatedTitle: "Tomatillos",
+    body: `<p>Remove the husk, wash well, and follow the tomatillo recipe. They do not need peeling or seeding.</p>`,
+  },
+  "3-13": {
+    title: "Spaghetti sauce with meat",
+    related: "spaghetti-sauce-with-meat",
+    relatedTitle: "Spaghetti Sauce with Meat",
+    body: `<p>This variation uses the spaghetti sauce with meat recipe. Do not thicken with flour or add extra low-acid ingredients.</p>`,
+  },
+  "3-17": {
+    title: "Country Western ketchup",
+    related: "country-western-ketchup",
+    relatedTitle: "Country Western Ketchup",
+    body: `<p>Use the Country Western ketchup recipe for this variation.</p>`,
+  },
+  "3-18": {
+    title: "Blender ketchup",
+    related: "blender-ketchup",
+    relatedTitle: "Blender Ketchup",
+    body: `<p>Use the blender ketchup recipe for this variation.</p>`,
+  },
+  "3-20": {
+    title: "Peeling chile peppers",
+    related: "selection-and-preparation-of-ingredients",
+    relatedTitle: "Selection and preparation of ingredients",
+    body: `<p>Wear gloves. Wash and dry peppers; slit each along one side. Blister skins in a 400°F oven or under a broiler for 6 to 8 minutes, or on a range-top burner covered with heavy wire mesh, until the skins blister. Cover with a damp cloth, cool a few minutes, then peel. Discard seeds and chop. You may swap pepper types, but do not increase the total amount of peppers in a salsa recipe.</p>`,
+  },
+  "4-6": {
+    title: "Baked beans",
+    related: "beans-baked",
+    relatedTitle: "Beans, Baked",
+    body: `<p>Use the baked beans recipe for this variation.</p>`,
+  },
+  "4-7": {
+    title: "Baked beans",
+    related: "beans-baked",
+    relatedTitle: "Beans, Baked",
+    body: `<p>Use the baked beans recipe for this variation.</p>`,
+  },
+  "4-18": {
+    title: "Pumpkins and winter squash",
+    related: "pumpkins-and-winter-squash-cubed",
+    relatedTitle: "Pumpkins and Winter Squash—Cubed",
+    body: `<p>Cube winter squash the same way as pumpkin. Do not mash or puree before canning.</p>`,
+  },
+  "6-5": {
+    title: "Low-temperature pasteurization",
+    body: `<p>Use this only when a pickle recipe says you may. It gives a firmer pickle, but the temperature has to stay in a narrow range.</p>
+      <p>Stand jars in a canner half-filled with 120–140°F water, then add hot water to 1 inch above the jars. Hold the water at 180–185°F for 30 minutes. Check with a candy or jelly thermometer. Above 185°F the pickles soften. Below 180°F they may spoil.</p>`,
+  },
+  "6-6": {
+    title: "Fermenting containers",
+    body: `<p>Use 1 gallon of container space per 5 pounds of vegetables. Food-grade plastic, glass, or a stone crock is fine. Keep cabbage or cucumbers 1 to 2 inches under the brine with a plate weighted by water-filled jars, or a sealed food-grade bag of brine. Do not use garbage bags. Wash the container, plate, and weights in hot soapy water and rinse with very hot water before use.</p>`,
+  },
+  "7-5": {
+    title: "Jam without added pectin",
+    related: "making-jam-without-added-pectin",
+    relatedTitle: "Making jam without added pectin",
+    body: `<p>Cook fruit with sugar until it sheets from a spoon or reaches 220°F at sea level (8°F above the boiling point of water at your altitude).</p>`,
+  },
+};
+
+function renderHint(hint) {
+  const related = hint.related
+    ? `<p><a href="#/item/${hint.related}">${esc(hint.relatedTitle || "Open that page")}</a> — stay here if you only needed the note.</p>`
+    : "";
+  return `<details class="hint"><summary>${esc(hint.title)}</summary><div class="hint-body">${hint.body}${related}</div></details>`;
+}
+
+function hintify(text) {
+  let t = wrapGlossary(esc(text));
+  t = t.replace(
+    /(?:\(\s*)?(?:to sterilize jars,\s*)?(?:see|as directed on|as described on|described on)\s+pages?\s+(\d)(?:—|–|&mdash;|[^\d\w])(\d+)(?:\s+to sterilize jars)?\s*\)?/gi,
+    (full, a, b) => {
+      const hint = HINTS[`${a}-${b}`];
+      return hint ? renderHint(hint) : full;
+    }
+  );
+  t = t.replace(/\bon pages?\s+(\d)(?:—|–|[^\d\w])(\d+)/gi, (full, a, b) => {
+    const hint = HINTS[`${a}-${b}`];
+    return hint ? renderHint(hint) : full;
+  });
+  return t;
+}
+
+const GLOSS_ALIASES = {
+  "raw pack": "Raw pack",
+  "raw packs": "Raw pack",
+  "hot packs": "Hot pack",
+  "cold packs": "Cold pack",
+  "yeast": "Yeasts",
+};
+
+let glossRe = undefined;
+let glossPop = null;
+let glossAnchor = null;
+
+function glossLookup(word) {
+  const key = tidy(word).toLowerCase();
+  const canonical = GLOSS_ALIASES[key] || word;
+  const needle = tidy(canonical).toLowerCase();
+  return (DATA.glossary || []).find((g) => tidy(g.term).toLowerCase() === needle) || null;
+}
+
+function glossaryPattern() {
+  if (glossRe !== undefined) return glossRe;
+  const skip = new Set(["canning"]);
+  const phrases = new Set();
+  for (const g of DATA.glossary || []) {
+    const term = tidy(g.term);
+    if (!term || skip.has(term.toLowerCase())) continue;
+    phrases.add(term);
+  }
+  for (const [alias, canonical] of Object.entries(GLOSS_ALIASES)) {
+    if (glossLookup(canonical)) phrases.add(alias);
+  }
+  const terms = [...phrases].sort((a, b) => b.length - a.length);
+  if (!terms.length) {
+    glossRe = null;
+    return null;
+  }
+  const alt = terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+  glossRe = new RegExp(`\\b(?:${alt})\\b`, "gi");
+  return glossRe;
+}
+
+function wrapGlossary(escaped) {
+  const re = glossaryPattern();
+  if (!re) return escaped;
+  re.lastIndex = 0;
+  return escaped.replace(re, (match) => {
+    const entry = glossLookup(match);
+    if (!entry) return match;
+    return `<button type="button" class="gloss" data-term="${esc(entry.term)}" aria-expanded="false">${match}</button>`;
+  });
+}
+
+function glossPopover() {
+  if (glossPop) return glossPop;
+  glossPop = document.createElement("div");
+  glossPop.id = "gloss-pop";
+  glossPop.className = "gloss-pop";
+  glossPop.hidden = true;
+  glossPop.setAttribute("role", "tooltip");
+  document.body.appendChild(glossPop);
+  return glossPop;
+}
+
+function hideGloss() {
+  if (glossAnchor) glossAnchor.setAttribute("aria-expanded", "false");
+  glossAnchor = null;
+  if (glossPop) glossPop.hidden = true;
+}
+
+function placeGloss(anchor) {
+  const pop = glossPopover();
+  const box = anchor.getBoundingClientRect();
+  pop.style.visibility = "hidden";
+  pop.hidden = false;
+  const width = pop.offsetWidth;
+  const height = pop.offsetHeight;
+  let top = box.bottom + 8;
+  let left = box.left;
+  if (left + width > window.innerWidth - 12) left = window.innerWidth - width - 12;
+  if (left < 12) left = 12;
+  if (top + height > window.innerHeight - 12) top = Math.max(12, box.top - height - 8);
+  pop.style.top = `${top}px`;
+  pop.style.left = `${left}px`;
+  pop.style.visibility = "visible";
+}
+
+function showGloss(anchor) {
+  const entry = glossLookup(anchor.dataset.term || anchor.textContent);
+  if (!entry) return;
+  if (glossAnchor === anchor) {
+    hideGloss();
+    return;
+  }
+  hideGloss();
+  const pop = glossPopover();
+  pop.innerHTML = `<p class="gloss-pop-term">${esc(entry.term)}</p><p>${esc(entry.def)}</p>`;
+  anchor.setAttribute("aria-expanded", "true");
+  glossAnchor = anchor;
+  placeGloss(anchor);
 }
 
 function altitude() {
@@ -67,8 +365,9 @@ function bandFor(elev) {
   return "Above 6,000 ft";
 }
 
-function badges(methods) {
-  return (methods || [])
+function badges(item) {
+  if (isHub(item)) return `<span class="badge water">Section</span>`;
+  return (item.methods || [])
     .map((m) => {
       const water = m === "boiling-water";
       return `<span class="badge ${water ? "water" : "pressure"}">${water ? "Water bath" : "Pressure"}</span>`;
@@ -111,10 +410,6 @@ function renderTable(table, elev) {
     </div>`;
 }
 
-function recipes() {
-  return DATA.items.filter((i) => i.kind === "recipe");
-}
-
 function highlightDock(name) {
   document.querySelectorAll(".dock a").forEach((a) => {
     a.classList.toggle("on", a.dataset.nav === name);
@@ -122,25 +417,52 @@ function highlightDock(name) {
   favBtn.hidden = true;
 }
 
+function listMeta(item) {
+  const g = DATA.guides.find((x) => x.id === item.guide);
+  const y = tidy(item.yield || "");
+  const bits = [g?.short || g?.title || ""];
+  if (item.blurb) bits.push(item.blurb);
+  else if (y && y.length <= 72) bits.push(y);
+  if (isHub(item)) bits.push("recipe list");
+  return bits.filter(Boolean).join(" · ");
+}
+
 function itemLink(r) {
-  const g = DATA.guides.find((x) => x.id === r.guide);
   return `<a class="row" href="#/item/${r.id}">
-    <div>
+    <div class="row-text">
       <h3>${esc(r.title)}</h3>
-      <p class="meta">${esc(g?.short || g?.title || "")}${r.yield ? " · " + esc(r.yield) : ""}</p>
+      <p class="meta">${esc(listMeta(r))}</p>
     </div>
-    <div class="badges">${badges(r.methods)}</div>
+    <div class="badges">${badges(r)}</div>
   </a>`;
+}
+
+function relatedBlock(item) {
+  const ids = [...(item.children || []), ...(item.related || [])];
+  const seen = new Set();
+  const recs = [];
+  for (const id of ids) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const it = findItem(id);
+    if (it && !isHidden(it)) recs.push(it);
+  }
+  recs.sort(byTitle);
+  if (!recs.length) return "";
+  let heading = "Related";
+  if (isHub(item) || (item.children || []).length) heading = "Recipes in this section";
+  else if (!(item.ingredients || []).length && (item.steps || []).length <= 3) heading = "Use this recipe";
+  return `<h2 class="sec">${heading}</h2><div class="grid">${recs.map(itemLink).join("")}</div>`;
 }
 
 function homePage() {
   highlightDock("home");
   const recent = (JSON.parse(localStorage.getItem("canning-recent") || "[]") || [])
-    .map((id) => DATA.items.find((i) => i.id === id))
+    .map((id) => findItem(id))
     .filter(Boolean)
     .slice(0, 5);
   const favs = favorites()
-    .map((id) => DATA.items.find((i) => i.id === id))
+    .map((id) => findItem(id))
     .filter(Boolean);
   const cards = DATA.guides
     .map(
@@ -168,9 +490,13 @@ function guidePage(id) {
   highlightDock("home");
   const guide = DATA.guides.find((g) => String(g.id) === String(id));
   if (!guide) return homePage();
-  const items = DATA.items.filter((it) => it.guide === guide.id);
-  const rec = items.filter((i) => i.kind === "recipe");
-  const arts = items.filter((i) => i.kind === "article");
+  const items = DATA.items.filter((it) => it.guide === guide.id && !isHidden(it));
+  let rec = items.filter(recipeLike);
+  let arts = items.filter((i) => !recipeLike(i));
+  if (guide.id >= 2) {
+    rec = rec.slice().sort(byTitle);
+    arts = arts.slice().sort(byTitle);
+  }
   main.innerHTML = `
     <p class="crumbs"><a href="#/">Home</a></p>
     <section class="hero">
@@ -182,12 +508,12 @@ function guidePage(id) {
 }
 
 function itemPage(id) {
-  const item = DATA.items.find((it) => it.id === id);
+  const item = findItem(id);
   if (!item) return homePage();
   remember(id);
   const guide = DATA.guides.find((g) => g.id === item.guide);
   const elev = altitude();
-  highlightDock(item.kind === "recipe" ? "index" : "home");
+  highlightDock(item.kind === "recipe" || item.listed ? "index" : "home");
   favBtn.hidden = false;
   favBtn.textContent = isFav(id) ? "★" : "☆";
   favBtn.onclick = () => {
@@ -198,16 +524,20 @@ function itemPage(id) {
   if (item.kind === "article") {
     const blocks = (item.blocks || [])
       .map((b) => {
-        if (b.type === "caution") return `<div class="alert">${esc(b.text)}</div>`;
-        if (b.type === "list") return `<li>${esc(b.text)}</li>`;
-        return `<p>${esc(b.text)}</p>`;
+        if (b.type === "h2") return `<h2 class="sec">${esc(b.text)}</h2>`;
+        if (b.type === "caution") return `<div class="alert">${hintify(b.text)}</div>`;
+        if (b.type === "list") return `<li>${hintify(b.text)}</li>`;
+        return `<p>${hintify(b.text)}</p>`;
       })
       .join("");
+    const kicker = item.kicker ? `<p class="lede">${esc(item.kicker)}</p>` : "";
     main.innerHTML = `
       <p class="crumbs"><a href="#/">Home</a> / <a href="#/guide/${item.guide}">${esc(guide?.title || "")}</a></p>
       <article>
         <h1>${esc(item.title)}</h1>
+        ${kicker}
         ${blocks}
+        ${relatedBlock(item)}
         ${(item.tables || []).map((t) => renderTable(t, elev)).join("")}
       </article>`;
     return;
@@ -219,48 +549,60 @@ function itemPage(id) {
     item.yield && ["Yield", item.yield],
   ]
     .filter(Boolean)
-    .map(([k, v]) => `<div class="fact"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`)
+    .map(([k, v]) => `<div class="fact"><dt>${esc(k)}</dt><dd>${hintify(v)}</dd></div>`)
     .join("");
 
   const steps = item.steps?.length
     ? `<ol class="steps">${item.steps
         .map(
           (s) =>
-            `<li>${s.label ? `<span class="step-label">${esc(s.label)}</span>` : ""}${esc(s.text)}</li>`
+            `<li>${s.label ? `<span class="step-label">${hintify(s.label)}</span>` : ""}${hintify(s.text)}</li>`
         )
         .join("")}</ol>`
-    : (item.procedure || []).map((p) => `<p>${esc(p)}</p>`).join("");
+    : (item.procedure || []).map((p) => `<p>${hintify(p)}</p>`).join("");
+
+  const notes = (item.notes || []).map((n) => `<p>${hintify(n)}</p>`).join("");
+  const kicker = item.kicker ? `<p class="lede">${esc(item.kicker)}</p>` : "";
+  const stub = !(item.ingredients || []).length && (item.steps || []).length <= 3;
+  const related = relatedBlock(item);
+  const times = (item.tables || []).length
+    ? `<p class="meta">Times highlighted for <strong>${elev.toLocaleString()} ft</strong> (${bandFor(elev)}). <a href="#/tools">Change altitude</a></p>`
+    : "";
 
   main.innerHTML = `
     <p class="crumbs"><a href="#/index">Index</a> / <a href="#/guide/${item.guide}">${esc(guide?.title || "")}</a></p>
     <article class="recipe">
-      <div class="badges">${badges(item.methods)}</div>
+      <div class="badges">${badges(item)}</div>
       <h1>${esc(item.title)}</h1>
-      ${(item.intro || []).map((p) => `<p>${esc(p)}</p>`).join("")}
+      ${kicker}
+      ${stub ? related : ""}
+      ${(item.intro || []).map((p) => `<p class="lede">${hintify(p)}</p>`).join("")}
       ${facts ? `<dl class="facts">${facts}</dl>` : ""}
       ${
         item.ingredients?.length
           ? `<h2 class="sec">Ingredients</h2><ul class="ingredients">${item.ingredients
-              .map((x) => `<li>${esc(x)}</li>`)
+              .map((x) => `<li>${hintify(x)}</li>`)
               .join("")}</ul>`
           : ""
       }
-      ${(item.cautions || []).map((c) => `<div class="alert">${esc(c)}</div>`).join("")}
+      ${(item.cautions || []).map((c) => `<div class="alert">${hintify(c)}</div>`).join("")}
       ${steps ? `<h2 class="sec">Procedure</h2>${steps}` : ""}
+      ${notes ? `<h2 class="sec">Notes</h2>${notes}` : ""}
+      ${stub ? "" : related}
       ${(item.tables || []).map((t) => renderTable(t, elev)).join("")}
-      <p class="meta">Times highlighted for <strong>${elev.toLocaleString()} ft</strong> (${bandFor(elev)}). <a href="#/tools">Change altitude</a></p>
+      ${times}
     </article>`;
 }
 
 function indexPage() {
   highlightDock("index");
-  const list = recipes().slice().sort((a, b) => a.title.localeCompare(b.title));
-  const letters = [...new Set(list.map((r) => r.title[0].toUpperCase()))];
+  const list = recipes().slice().sort(byTitle);
+  const letters = [...new Set(list.map((r) => tidy(r.title)[0].toUpperCase()))];
   let html = `<section class="hero"><h1>Recipe index</h1><p>${list.length} USDA recipes, A to Z.</p></section>
     <div class="letter-jump">${letters.map((L) => `<button type="button" data-letter="${L}">${L}</button>`).join("")}</div>`;
   let current = "";
   for (const r of list) {
-    const L = r.title[0].toUpperCase();
+    const L = tidy(r.title)[0].toUpperCase();
     if (L !== current) {
       if (current) html += "</div>";
       html += `<h2 class="sec" id="letter-${L}">${L}</h2><div class="grid">`;
@@ -282,8 +624,7 @@ function searchPage(preset) {
   main.innerHTML = `
     <section class="hero"><h1>Search</h1></section>
     <form class="search-box" id="sform">
-      <input id="sq" type="search" placeholder="Peaches, salsa, headspace…" value="${esc(preset || "")}" enterkeyhint="search">
-      <button type="submit">Go</button>
+      <input id="sq" type="search" placeholder="Peaches, salsa, headspace…" value="${esc(preset || "")}" enterkeyhint="search" autocomplete="off">
     </form>
     <div class="chips">
       <button class="chip" data-q="salsa" type="button">Salsa</button>
@@ -301,7 +642,9 @@ function searchPage(preset) {
       results.innerHTML = "<p class='meta'>Try a fruit, vegetable, or method.</p>";
       return;
     }
-    const hits = DATA.items.filter((it) => `${it.title} ${it.search || ""}`.toLowerCase().includes(needle));
+    const hits = DATA.items.filter(
+      (it) => !isHidden(it) && `${it.title} ${it.search || ""}`.toLowerCase().includes(needle)
+    );
     results.innerHTML = `<p class="meta">${hits.length} match${hits.length === 1 ? "" : "es"}</p><div class="grid">${hits
       .slice(0, 80)
       .map(itemLink)
@@ -309,12 +652,17 @@ function searchPage(preset) {
   };
   main.querySelector("#sform").addEventListener("submit", (e) => {
     e.preventDefault();
-    location.hash = `#/search?q=${encodeURIComponent(input.value.trim())}`;
+    const q = input.value.trim();
+    const next = q ? `#/search?q=${encodeURIComponent(q)}` : "#/search";
+    if (location.hash !== next) location.hash = next;
   });
+  input.addEventListener("input", () => run(input.value));
   main.querySelectorAll(".chip").forEach((c) =>
     c.addEventListener("click", () => {
       input.value = c.dataset.q;
-      location.hash = `#/search?q=${encodeURIComponent(c.dataset.q)}`;
+      run(input.value);
+      const next = `#/search?q=${encodeURIComponent(c.dataset.q)}`;
+      if (location.hash !== next) location.hash = next;
     })
   );
   input.focus();
@@ -372,7 +720,12 @@ function toolsPage() {
     </div>
     <div class="panel">
       <h2>Usual headspace</h2>
-      <p>Fruit &amp; tomatoes: ½ inch · Jams &amp; jellies: ¼ inch · Vegetables, meats, poultry: 1 inch. Always use the recipe if it differs.</p>
+      <ul class="headspace-list">
+        <li>Fruit and tomatoes: ½ inch</li>
+        <li>Jams and jellies: ¼ inch</li>
+        <li>Vegetables, meats, poultry: 1 inch</li>
+        <li>Always use the recipe if it differs.</li>
+      </ul>
     </div>`;
   const alt = main.querySelector("#alt");
   alt.addEventListener("change", () => saveAltitude(alt.value, true));
@@ -448,6 +801,9 @@ async function detectAltitude(force) {
 }
 
 function route() {
+  hideGloss();
+  rememberHash();
+  updateBackBtn();
   const { parts, params } = parseHash();
   const head = parts[0];
   if (!head) return homePage();
@@ -460,7 +816,22 @@ function route() {
   homePage();
 }
 
+backBtn.addEventListener("click", goBack);
 window.addEventListener("hashchange", route);
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest(".gloss");
+  if (btn) {
+    e.preventDefault();
+    showGloss(btn);
+    return;
+  }
+  if (glossPop && !glossPop.hidden && !glossPop.contains(e.target)) hideGloss();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") hideGloss();
+});
+window.addEventListener("scroll", hideGloss, { passive: true });
+window.addEventListener("resize", hideGloss);
 if (!DATA) {
   main.innerHTML = `<div class="alert">Guide data failed to load.</div>`;
 } else {

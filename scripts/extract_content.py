@@ -824,8 +824,8 @@ def main() -> None:
         "items": items,
     }
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
-    payload = json.dumps(data, ensure_ascii=False).replace("\\ufffd", "—").replace("\ufffd", "—")
-    OUT_JSON.write_text(payload, encoding="utf-8")
+    payload = json.dumps(data, ensure_ascii=False, indent=2).replace("\\ufffd", "—").replace("\ufffd", "—")
+    OUT_JSON.write_text(payload + "\n", encoding="utf-8")
     OUT_JS.write_text("window.CANNING_DATA = " + payload + ";\n", encoding="utf-8")
     print(f"lines={len(lines)} items={len(items)} recipes={len(recipes)} articles={len(articles)}")
     print(f"recipes with tables={len(with_tables)}")
