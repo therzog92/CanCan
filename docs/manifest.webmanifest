@@ -1,0 +1,16 @@
+{
+  "name": "CanCan",
+  "short_name": "CanCan",
+  "description": "A mobile kitchen companion based on the USDA Complete Guide to Home Canning.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4efe6",
+  "theme_color": "#3d5c3a",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🫙</text></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

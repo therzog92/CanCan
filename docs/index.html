@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3d5c3a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="description" content="CanCan — a mobile kitchen companion based on the USDA Complete Guide to Home Canning (2015).">
+  <title>CanCan</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🫙</text></svg>">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="#/">
+      <span class="brand-mark" aria-hidden="true">🫙</span>
+      <span>
+        <strong>CanCan</strong>
+        <em>USDA home canning</em>
+      </span>
+    </a>
+    <button class="icon-btn" id="fav-toggle" type="button" hidden>★</button>
+  </header>
+  <main id="main"></main>
+  <nav class="dock" aria-label="Main">
+    <a href="#/" data-nav="home">Home</a>
+    <a href="#/index" data-nav="index">Index</a>
+    <a href="#/search" data-nav="search">Search</a>
+    <a href="#/glossary" data-nav="glossary">Glossary</a>
+    <a href="#/tools" data-nav="tools">Tools</a>
+  </nav>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.pyc
+
+# Source PDFs and raw extract (too large; app uses docs/data.js)
+*.pdf
+usda_raw.txt
+
+# Working copies
+app/
+.DS_Store
