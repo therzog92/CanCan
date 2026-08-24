@@ -663,10 +663,20 @@ function searchPage(preset) {
       results.innerHTML = "<p class='meta'>Try a fruit, vegetable, or method.</p>";
       return;
     }
+    const tools = kitchenSearchHits(needle);
     const hits = DATA.items.filter(
       (it) => !isHidden(it) && `${it.title} ${it.search || ""}`.toLowerCase().includes(needle)
     );
-    results.innerHTML = `<p class="meta">${hits.length} match${hits.length === 1 ? "" : "es"}</p><div class="grid">${hits
+    const toolRows = tools
+      .map(
+        (t) => `<a class="row" href="${t.href}">
+        <div class="row-text"><h3>${esc(t.title)}</h3><p class="meta">${esc(t.meta)}</p></div>
+        <div class="badges"><span class="badge water">Tool</span></div>
+      </a>`
+      )
+      .join("");
+    const n = tools.length + hits.length;
+    results.innerHTML = `<p class="meta">${n} match${n === 1 ? "" : "es"}</p><div class="grid">${toolRows}${hits
       .slice(0, 80)
       .map(itemLink)
       .join("")}</div>`;
@@ -933,6 +943,212 @@ function bindTimer() {
   paintTimer();
 }
 
+const KITCHEN = window.CANNING_KITCHEN || { problems: [], produce: [], sources: "" };
+const PROBLEM_CATS = [
+  ["all", "All"],
+  ["seal", "Seals"],
+  ["liquid", "Liquid"],
+  ["color", "Color"],
+  ["spoilage", "Spoilage"],
+];
+
+function kitchenCite() {
+  return `<p class="meta">${esc(KITCHEN.sources)}</p>`;
+}
+
+function kitchenSearchHits(needle) {
+  const out = [];
+  const seen = new Set();
+  const add = (t) => {
+    if (seen.has(t.href + t.title)) return;
+    seen.add(t.href + t.title);
+    out.push(t);
+  };
+  const tools = [
+    {
+      title: "Problem solver",
+      href: "#/tools/problems",
+      meta: "Seals, liquid loss, color, spoilage",
+      hay: "problem solver seal lid buckle siphon liquid dark spoilage botulism rust spots",
+    },
+    {
+      title: "How much produce",
+      href: "#/tools/produce",
+      meta: "Pounds in, cups after you prep",
+      hay: "produce purchase yield cups pounds shopping fruit vegetable how much buy",
+    },
+  ];
+  for (const t of tools) {
+    if (`${t.title} ${t.hay}`.toLowerCase().includes(needle)) add(t);
+  }
+  for (const p of KITCHEN.problems || []) {
+    if (`${p.title} ${p.see} ${(p.why || []).join(" ")}`.toLowerCase().includes(needle)) {
+      add({ title: p.title, href: "#/tools/problems", meta: "Problem solver" });
+    }
+  }
+  for (const it of KITCHEN.produce || []) {
+    if (`${it.name} ${it.prep} ${it.buy}`.toLowerCase().includes(needle)) {
+      add({
+        title: it.name,
+        href: `#/tools/produce?q=${encodeURIComponent(it.name)}`,
+        meta: `${it.buy} → ${yieldLabel(it, 1)}`,
+      });
+    }
+  }
+  return out;
+}
+
+function fracCups(n) {
+  const whole = Math.floor(n + 1e-9);
+  let frac = Math.round((n - whole) * 4) / 4;
+  if (frac >= 1) {
+    return String(whole + 1);
+  }
+  const bits = [];
+  if (whole) bits.push(String(whole));
+  if (frac === 0.25) bits.push("¼");
+  else if (frac === 0.5) bits.push("½");
+  else if (frac === 0.75) bits.push("¾");
+  else if (frac) bits.push(String(frac).replace(/^0/, ""));
+  return bits.join(" ") || "0";
+}
+
+function yieldLabel(item, scale) {
+  if (item.tbsp) {
+    const a = item.tbsp * scale;
+    const b = (item.tbspMax || item.tbsp) * scale;
+    if (b > a + 0.05) return `${fracCups(a)}–${fracCups(b)} Tbsp`;
+    return `${fracCups(a)} Tbsp`;
+  }
+  const a = item.cups * scale;
+  const b = (item.cupsMax || item.cups) * scale;
+  if (b > a + 0.05) return `${fracCups(a)}–${fracCups(b)} cups`;
+  return `${fracCups(a)} cups`;
+}
+
+function problemsPage(params) {
+  highlightDock("tools");
+  const cat = params.get("cat") || "all";
+  const rows = (KITCHEN.problems || []).filter((p) => cat === "all" || p.cat === cat);
+  main.innerHTML = `
+    <p class="crumbs"><a href="#/tools">Tools</a></p>
+    <section class="hero">
+      <h1>Problem solver</h1>
+      <p>What went wrong in the jar — seals, liquid, color, and spoilage. If low-acid food looks wrong, do not taste it.</p>
+    </section>
+    <div class="chips">
+      ${PROBLEM_CATS.map(
+        ([id, label]) =>
+          `<a class="chip ${id === cat ? "on" : ""}" href="#/tools/problems${id === "all" ? "" : `?cat=${id}`}">${label}</a>`
+      ).join("")}
+    </div>
+    ${rows
+      .map((p) => {
+        const links = (p.links || [])
+          .map(([id, title]) => `<a class="row" href="#/item/${id}"><div class="row-text"><h3>${esc(title)}</h3></div></a>`)
+          .join("");
+        return `<details class="solver ${p.danger ? "danger" : ""}">
+          <summary>${esc(p.title)}${p.danger ? '<span class="badge pressure">Caution</span>' : ""}</summary>
+          <div class="solver-body">
+            <h3>What you see</h3>
+            <p>${esc(p.see)}</p>
+            <h3>Likely why</h3>
+            <ul>${p.why.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+            <h3>What to do</h3>
+            <ul>${p.do.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+            ${links ? `<h3>In this guide</h3><div class="solver-links">${links}</div>` : ""}
+          </div>
+        </details>`;
+      })
+      .join("")}
+    ${kitchenCite()}`;
+}
+
+function producePage(params) {
+  highlightDock("tools");
+  const group = params.get("g") || "all";
+  const qRaw = params.get("q") || "";
+  const q = tidy(qRaw).toLowerCase();
+  const list = (KITCHEN.produce || []).filter((it) => {
+    if (group !== "all" && it.group !== group) return false;
+    if (q && !`${it.name} ${it.prep} ${it.buy}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const phash = (g) => {
+    const bits = [];
+    if (g !== "all") bits.push(`g=${g}`);
+    if (qRaw) bits.push(`q=${encodeURIComponent(qRaw)}`);
+    return `#/tools/produce${bits.length ? `?${bits.join("&")}` : ""}`;
+  };
+  main.innerHTML = `
+    <p class="crumbs"><a href="#/tools">Tools</a></p>
+    <section class="hero">
+      <h1>How much produce</h1>
+      <p>Average cups after prep. Buy a little extra — size and trim change the yield.</p>
+    </section>
+    <form class="search-box" id="pform">
+      <input id="pq" type="search" placeholder="Tomato, berry, pepper…" value="${esc(qRaw)}" enterkeyhint="search" autocomplete="off">
+    </form>
+    <div class="chips">
+      <a class="chip ${group === "all" ? "on" : ""}" href="${phash("all")}">All</a>
+      <a class="chip ${group === "veg" ? "on" : ""}" href="${phash("veg")}">Vegetables</a>
+      <a class="chip ${group === "fruit" ? "on" : ""}" href="${phash("fruit")}">Fruit</a>
+    </div>
+    <p class="meta">${list.length} item${list.length === 1 ? "" : "s"}</p>
+    <div id="produce-list"></div>
+    ${kitchenCite()}`;
+  const box = main.querySelector("#produce-list");
+  if (!list.length) {
+    box.innerHTML = "<p class='meta'>No matches. Try a shorter name.</p>";
+  } else {
+    box.innerHTML = list
+      .map((it, i) => {
+      const byEach = Boolean(it.each);
+      const field = byEach ? "How many of that unit" : "Pounds bought";
+      const start = byEach ? it.each : it.lb;
+      return `<div class="panel yield-card">
+        <h3>${esc(it.name)}</h3>
+        <p class="meta">${esc(it.buy)} · ${esc(it.prep)} → ${esc(yieldLabel(it, 1))}</p>
+        <div class="yield-math">
+          <label class="field" for="p-${i}">${esc(field)}</label>
+          <input id="p-${i}" type="number" min="0.25" step="0.25" value="${start}" inputmode="decimal" data-i="${i}">
+          <p class="yield-out" id="o-${i}">${esc(yieldLabel(it, 1))}</p>
+          <p class="meta" id="r-${i}"></p>
+        </div>
+      </div>`;
+    })
+    .join("");
+  box.querySelectorAll("input").forEach((inp) => {
+    const run = () => {
+      const it = list[Number(inp.dataset.i)];
+      const n = Number(inp.value);
+      if (!it || !(n > 0)) return;
+      const base = it.each || it.lb || 1;
+      const scale = n / base;
+      box.querySelector(`#o-${inp.dataset.i}`).textContent = yieldLabel(it, scale);
+      const rev = box.querySelector(`#r-${inp.dataset.i}`);
+      if (it.cups && !it.tbsp) {
+        const need = 4;
+        const mid = ((it.cupsMax || it.cups) + it.cups) / 2;
+        const buy = need / (mid / base);
+        const unit = it.each ? "of that unit" : "lb";
+        rev.textContent = `For 4 cups prepared, plan on about ${fracCups(buy)} ${unit}.`;
+      } else rev.textContent = "";
+    };
+    inp.addEventListener("input", run);
+    run();
+  });
+  }
+  main.querySelector("#pform").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const nextQ = main.querySelector("#pq").value.trim();
+    const bits = [];
+    if (group !== "all") bits.push(`g=${group}`);
+    if (nextQ) bits.push(`q=${encodeURIComponent(nextQ)}`);
+    location.hash = `#/tools/produce${bits.length ? `?${bits.join("&")}` : ""}`;
+  });
+}
+
 function toolsPage() {
   highlightDock("tools");
   const elev = altitude();
@@ -947,6 +1163,18 @@ function toolsPage() {
       <h1>Kitchen tools</h1>
       <p>Altitude changes USDA times and pressure. This device is using <strong>${elev.toLocaleString()} ft</strong> (${bandFor(elev)}).</p>
     </section>
+    <div class="grid">
+      <a class="card" href="#/tools/problems">
+        <div class="kicker">Troubleshoot</div>
+        <h2>Problem solver</h2>
+        <p class="meta">Seals, liquid loss, color, and spoilage.</p>
+      </a>
+      <a class="card" href="#/tools/produce">
+        <div class="kicker">Shopping</div>
+        <h2>How much produce</h2>
+        <p class="meta">Pounds in, cups after you prep.</p>
+      </a>
+    </div>
     <div class="panel">
       <h2>Altitude</h2>
       <p class="meta" id="alt-status">${esc(status)}</p>
@@ -1013,7 +1241,11 @@ function route() {
   if (head === "index") return indexPage();
   if (head === "search") return searchPage(params.get("q") || "");
   if (head === "glossary") return glossaryPage();
-  if (head === "tools") return toolsPage();
+  if (head === "tools") {
+    if (parts[1] === "problems") return problemsPage(params);
+    if (parts[1] === "produce") return producePage(params);
+    return toolsPage();
+  }
   homePage();
 }
 
